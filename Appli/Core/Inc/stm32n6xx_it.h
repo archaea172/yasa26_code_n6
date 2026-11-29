@@ -63,6 +63,7 @@ void I2C1_ER_IRQHandler(void);
 void TIM6_IRQHandler(void);
 void USART1_IRQHandler(void);
 void UART8_IRQHandler(void);
+void USB1_OTG_HS_IRQHandler(void);
 /* USER CODE BEGIN EFP */
 
 /* USER CODE END EFP */

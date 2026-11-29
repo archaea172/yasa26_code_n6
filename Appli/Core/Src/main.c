@@ -53,6 +53,8 @@ DMA_QListTypeDef List_GPDMA1_Channel1;
 DMA_HandleTypeDef handle_GPDMA1_Channel1;
 DMA_HandleTypeDef handle_GPDMA1_Channel0;
 
+PCD_HandleTypeDef hpcd_USB_OTG_HS1;
+
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -64,6 +66,7 @@ static void MX_USART1_UART_Init(void);
 static void MX_UART8_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_USART3_UART_Init(void);
+static void MX_USB1_OTG_HS_PCD_Init(void);
 static void SystemIsolation_Config(void);
 /* USER CODE BEGIN PFP */
 
@@ -103,6 +106,7 @@ int main(void)
   MX_UART8_Init();
   MX_I2C1_Init();
   MX_USART3_UART_Init();
+  MX_USB1_OTG_HS_PCD_Init();
   SystemIsolation_Config();
   /* USER CODE BEGIN 2 */
 
@@ -430,6 +434,41 @@ static void MX_USART3_UART_Init(void)
   /* USER CODE BEGIN USART3_Init 2 */
 
   /* USER CODE END USART3_Init 2 */
+
+}
+
+/**
+  * @brief USB1_OTG_HS Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USB1_OTG_HS_PCD_Init(void)
+{
+
+  /* USER CODE BEGIN USB1_OTG_HS_Init 0 */
+
+  /* USER CODE END USB1_OTG_HS_Init 0 */
+
+  /* USER CODE BEGIN USB1_OTG_HS_Init 1 */
+
+  /* USER CODE END USB1_OTG_HS_Init 1 */
+  hpcd_USB_OTG_HS1.Instance = USB1_OTG_HS;
+  hpcd_USB_OTG_HS1.Init.dev_endpoints = 9;
+  hpcd_USB_OTG_HS1.Init.speed = PCD_SPEED_HIGH;
+  hpcd_USB_OTG_HS1.Init.phy_itface = USB_OTG_HS_EMBEDDED_PHY;
+  hpcd_USB_OTG_HS1.Init.Sof_enable = DISABLE;
+  hpcd_USB_OTG_HS1.Init.low_power_enable = DISABLE;
+  hpcd_USB_OTG_HS1.Init.lpm_enable = DISABLE;
+  hpcd_USB_OTG_HS1.Init.use_dedicated_ep1 = DISABLE;
+  hpcd_USB_OTG_HS1.Init.vbus_sensing_enable = DISABLE;
+  hpcd_USB_OTG_HS1.Init.dma_enable = DISABLE;
+  if (HAL_PCD_Init(&hpcd_USB_OTG_HS1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USB1_OTG_HS_Init 2 */
+
+  /* USER CODE END USB1_OTG_HS_Init 2 */
 
 }
 

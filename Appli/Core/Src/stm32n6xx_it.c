@@ -65,6 +65,7 @@ extern DMA_HandleTypeDef handle_GPDMA1_Channel1;
 extern DMA_HandleTypeDef handle_GPDMA1_Channel0;
 extern UART_HandleTypeDef huart8;
 extern UART_HandleTypeDef huart1;
+extern PCD_HandleTypeDef hpcd_USB_OTG_HS1;
 extern TIM_HandleTypeDef htim6;
 
 /* USER CODE BEGIN EV */
@@ -324,6 +325,20 @@ void UART8_IRQHandler(void)
   /* USER CODE BEGIN UART8_IRQn 1 */
 
   /* USER CODE END UART8_IRQn 1 */
+}
+
+/**
+  * @brief This function handles USB1 OTG HS interrupt.
+  */
+void USB1_OTG_HS_IRQHandler(void)
+{
+  /* USER CODE BEGIN USB1_OTG_HS_IRQn 0 */
+
+  /* USER CODE END USB1_OTG_HS_IRQn 0 */
+  HAL_PCD_IRQHandler(&hpcd_USB_OTG_HS1);
+  /* USER CODE BEGIN USB1_OTG_HS_IRQn 1 */
+
+  /* USER CODE END USB1_OTG_HS_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */
