@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "app_freertos.h"
+#include "app_usbx.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -107,6 +108,7 @@ int main(void)
   MX_I2C1_Init();
   MX_USART3_UART_Init();
   MX_USB1_OTG_HS_PCD_Init();
+  MX_USBX_Init();
   SystemIsolation_Config();
   /* USER CODE BEGIN 2 */
 
