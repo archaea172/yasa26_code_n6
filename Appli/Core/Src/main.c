@@ -469,7 +469,18 @@ static void MX_USB1_OTG_HS_PCD_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN USB1_OTG_HS_Init 2 */
-
+  /* FIFO sizes are in 32-bit words. Rx is shared by all OUT endpoints. */
+  if (HAL_PCDEx_SetRxFiFo(&hpcd_USB_OTG_HS1, 0x200U) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* EP0: 64-byte control, EP1: CDC notification, EP2: 512-byte HS bulk. */
+  if (HAL_PCDEx_SetTxFiFo(&hpcd_USB_OTG_HS1, 0, 0x10U) != HAL_OK ||
+      HAL_PCDEx_SetTxFiFo(&hpcd_USB_OTG_HS1, 1, 0x10U) != HAL_OK ||
+      HAL_PCDEx_SetTxFiFo(&hpcd_USB_OTG_HS1, 2, 0x80U) != HAL_OK)
+  {
+    Error_Handler();
+  }
   /* USER CODE END USB1_OTG_HS_Init 2 */
 
 }

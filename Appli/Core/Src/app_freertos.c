@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stream_buffer.h"
+#include "ux_api.h"
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -61,6 +62,7 @@ typedef struct {
 /* USER CODE BEGIN Variables */
 extern UART_HandleTypeDef huart1;
 extern UART_HandleTypeDef huart8;
+extern PCD_HandleTypeDef hpcd_USB_OTG_HS1;
 
 StreamBufferHandle_t ld19_stream;
 volatile uint32_t ld19_rx_errors;
@@ -105,6 +107,13 @@ const osThreadAttr_t dynamixelTask_attributes = {
   .name = "dynamixelTask",
   .priority = (osPriority_t) osPriorityLow,
   .stack_size = 128 * 4
+};
+/* Definitions for USBTask */
+osThreadId_t USBTaskHandle;
+const osThreadAttr_t USBTask_attributes = {
+  .name = "USBTask",
+  .priority = (osPriority_t) osPriorityLow,
+  .stack_size = 4096 * 4
 };
 /* Definitions for debugQueue */
 osMessageQueueId_t debugQueueHandle;
@@ -169,7 +178,16 @@ void MX_FREERTOS_Init(void) {
   /* creation of dynamixelTask */
   dynamixelTaskHandle = osThreadNew(StartDynamixelTask, NULL, &dynamixelTask_attributes);
 
+  /* creation of USBTask */
+  USBTaskHandle = osThreadNew(StartUSBTask, NULL, &USBTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
+  if (debugTaskHandle == NULL || LD19TaskHandle == NULL ||
+      mclTaskHandle == NULL || vl53l5TaskHandle == NULL ||
+      dynamixelTaskHandle == NULL || USBTaskHandle == NULL)
+  {
+    Error_Handler();
+  }
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
 
@@ -367,6 +385,29 @@ void StartDynamixelTask(void *argument)
     drive_send(request.vel_parallel, request.omega);
   }
   /* USER CODE END dynamixelTask */
+}
+
+/* USER CODE BEGIN Header_StartUSBTask */
+/**
+* @brief Function implementing the USBTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartUSBTask */
+void StartUSBTask(void *argument)
+{
+  /* USER CODE BEGIN USBTask */
+  if (HAL_OK != HAL_PCD_Start(&hpcd_USB_OTG_HS1))
+  {
+    Error_Handler();
+  }
+  /* Infinite loop */
+  for(;;)
+  {
+    ux_system_tasks_run();
+    osDelay(1);
+  }
+  /* USER CODE END USBTask */
 }
 
 /* Private application code --------------------------------------------------*/

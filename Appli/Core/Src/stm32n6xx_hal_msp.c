@@ -39,7 +39,13 @@ extern DMA_HandleTypeDef handle_GPDMA1_Channel0;
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN Define */
-
+#define RESET_USB_MACRO() do { \
+  LL_AHB5_GRP1_ForceReset(0x00800000); \
+  __HAL_RCC_USB1_OTG_HS_FORCE_RESET(); \
+  __HAL_RCC_USB1_OTG_HS_PHY_FORCE_RESET(); \
+  LL_RCC_HSE_SelectHSEDiv2AsDiv2Clock(); \
+  LL_AHB5_GRP1_ReleaseReset(0x00800000); \
+} while(0)
 /* USER CODE END Define */
 
 /* Private macro -------------------------------------------------------------*/
@@ -515,7 +521,16 @@ void HAL_PCD_MspInit(PCD_HandleTypeDef* hpcd)
     HAL_NVIC_SetPriority(USB1_OTG_HS_IRQn, 5, 0);
     HAL_NVIC_EnableIRQ(USB1_OTG_HS_IRQn);
     /* USER CODE BEGIN USB1_OTG_HS_MspInit 1 */
-
+    RESET_USB_MACRO();
+    /* NUCLEO-N657X0-Q PHY setup, matching the ST USBX example. */
+    HAL_Delay(1);
+    USB1_HS_PHYC->USBPHYC_CR &= ~(0x7U << 4);
+    USB1_HS_PHYC->USBPHYC_CR |= (0x1U << 16) |
+                                (0x2U << 4) |
+                                (0x1U << 2) | 0x1U;
+    __HAL_RCC_USB1_OTG_HS_PHY_RELEASE_RESET();
+    HAL_Delay(1);
+    __HAL_RCC_USB1_OTG_HS_RELEASE_RESET();
     /* USER CODE END USB1_OTG_HS_MspInit 1 */
 
   }
