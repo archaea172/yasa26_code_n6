@@ -16,3 +16,10 @@ CompileFlags:
   CompilationDatabase: build/tof-check-2f26e6
 If:
   PathMatch: build/.*
+
+---
+
+CompileFlags:
+  CompilationDatabase: ThirdParty/CMSIS-DSP/PythonWrapper/build_darwin
+If:
+  PathMatch: ThirdParty/.*

@@ -17,6 +17,10 @@
             "intelliSenseMode": "windows-msvc-x64",
             "cStandard": "c17",
             "cppStandard": "c++17"
+        },
+        {
+            "name": "STM32_ThirdParty",
+            "compileCommands": "${workspaceFolder}/ThirdParty/CMSIS-DSP/PythonWrapper/build_darwin/compile_commands.json"
         }
     ],
     "version": 4
