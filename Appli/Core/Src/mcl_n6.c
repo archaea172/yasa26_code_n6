@@ -2,12 +2,21 @@
 #include "stm32n6xx_hal_def.h"
 #include "mcl_map.h"
 
+#include <math.h>
+
 extern RNG_HandleTypeDef hrng;
 
 static mcl_param_t parameters = {
     .initial_pose.x = 0.25,
     .initial_pose.y = 0.25,
     .initial_pose.theta = 0,
+    .odom_noise_tt = 0.2,
+    .odom_noise_rt = 0.2,
+    .odom_noise_tr = 0.4,
+    .odom_noise_rr = 0.4,
+    .distance_sigma = 0.03,
+    .odom_noise_initial_linear = 0.1,
+    .odom_noise_initial_theta = 0.3,
 };
 
 static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1, uint32_t rng_value_u2, float32_t *return_value)
@@ -24,21 +33,80 @@ static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1,
     return_value[1] = mean + sigma * z_sin;
 }
 
-static point_cloud_t convert_range2point(const float32_t *ranges, const float32_t *angles, const uint32_t count)
+static void convert_range2point(const float32_t *ranges, const float32_t *angles,
+                                uint32_t count, point_cloud_t *point_cloud)
 {
-    point_cloud_t pointCloud;
-    for (int i = 0; i < count; ++i)
+    for (uint32_t i = 0; i < count; ++i)
     {
-        float32_t x = ranges[i] * arm_cos_f32(angles[i]);
-        float32_t y = ranges[i] * arm_sin_f32(angles[i]);
-        pointCloud.x[i] = x;
-        pointCloud.y[i] = y;
+        point_cloud->x[i] = ranges[i] * arm_cos_f32(angles[i]);
+        point_cloud->y[i] = ranges[i] * arm_sin_f32(angles[i]);
     }
-
-    return pointCloud;
 }
 
-static void update_particles(particles_t *particles, const Pose2D_t odom, const point_cloud_t point_cloud, const uint32_t scan_count)
+static float32_t calc_log_likelihood(float32_t map_x, float32_t map_y)
+{
+    const float32_t grid_x = map_x * MCL_MAP_RESOLUTION;
+    const float32_t grid_y = map_y * MCL_MAP_RESOLUTION;
+    if (!(grid_x >= 0.0f && grid_x < MCL_MAP_COLS &&
+          grid_y >= 0.0f && grid_y < MCL_MAP_ROWS))
+    {
+        return MCL_MAP_OUTSIDE_LOG_LIKELIHOOD;
+    }
+
+    // The map origin is at the bottom left and the array starts at the top.
+    const int row = MCL_MAP_ROWS - 1 - (int)grid_y;
+    const int col = (int)grid_x;
+    return mcl_map_log_likelihood[row][col];
+}
+
+static void update_particles_weight(particles_t *particles, const point_cloud_t *point_cloud,
+                                    uint32_t scan_count)
+{
+    const float32_t map_cos = arm_cos_f32(MCL_MAP_ORIGIN_YAW_RAD);
+    const float32_t map_sin = arm_sin_f32(MCL_MAP_ORIGIN_YAW_RAD);
+    float32_t max_log_likelihood = -INFINITY;
+
+    for (int i = 0; i < PARTICLE_NUM; ++i)
+    {
+        const float32_t dx = particles->x[i] - MCL_MAP_ORIGIN_X_M;
+        const float32_t dy = particles->y[i] - MCL_MAP_ORIGIN_Y_M;
+        const float32_t map_x = map_cos * dx + map_sin * dy;
+        const float32_t map_y = -map_sin * dx + map_cos * dy;
+        const float32_t map_theta = particles->theta[i] - MCL_MAP_ORIGIN_YAW_RAD;
+        const float32_t cos_t = arm_cos_f32(map_theta);
+        const float32_t sin_t = arm_sin_f32(map_theta);
+        float32_t log_likelihood = 0.0f;
+
+        for (uint32_t j = 0; j < scan_count; ++j)
+        {
+            const float32_t px = point_cloud->x[j];
+            const float32_t py = point_cloud->y[j];
+            const float32_t x = map_x + cos_t * px - sin_t * py;
+            const float32_t y = map_y + sin_t * px + cos_t * py;
+            log_likelihood += calc_log_likelihood(x, y);
+        }
+
+        particles->weight[i] = log_likelihood;
+        if (log_likelihood > max_log_likelihood)
+        {
+            max_log_likelihood = log_likelihood;
+        }
+    }
+
+    float32_t weight_sum = 0.0f;
+    for (int i = 0; i < PARTICLE_NUM; ++i)
+    {
+        particles->weight[i] = expf(particles->weight[i] - max_log_likelihood);
+        weight_sum += particles->weight[i];
+    }
+    for (int i = 0; i < PARTICLE_NUM; ++i)
+    {
+        particles->weight[i] /= weight_sum;
+    }
+}
+
+static void update_particles(particles_t *particles, const Pose2D_t odom,
+                             const point_cloud_t *point_cloud, uint32_t scan_count)
 {
     // update pose
     const float32_t d_trans2 = odom.x * odom.x + odom.y * odom.y;
@@ -79,16 +147,10 @@ static void update_particles(particles_t *particles, const Pose2D_t odom, const 
         particles->theta[i] = particles->theta[i] + noise_theta[0];
     }
 
-    // update weight
-
+    update_particles_weight(particles, point_cloud, scan_count);
 }
 
 static void resample_particles(particles_t *particles)
-{
-
-}
-
-static float32_t calc_distance(const Pose2D_t pose)
 {
 
 }
@@ -125,8 +187,11 @@ Pose2D_t mcl_process(
     const Pose2D_t odom
 )
 {
-    point_cloud_t point_cloud = convert_range2point(ranges, angles, scan_count);
-    update_particles(particles, odom, point_cloud, scan_count);
+    point_cloud_t point_cloud;
+    const uint32_t point_capacity = sizeof(point_cloud.x) / sizeof(point_cloud.x[0]);
+    const uint32_t point_count = scan_count < point_capacity ? scan_count : point_capacity;
+    convert_range2point(ranges, angles, point_count, &point_cloud);
+    update_particles(particles, odom, &point_cloud, point_count);
 
     Pose2D_t new_pose;
     new_pose.x = 0.0;
@@ -146,7 +211,7 @@ Pose2D_t mcl_process(
 
     arm_atan2_f32(sin_sum, cos_sum, &new_pose.theta);
     
-    resample_particles(particles);
+    // resample_particles(particles);
 
     return new_pose;
 }

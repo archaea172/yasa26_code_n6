@@ -22,6 +22,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "cmsis_os2.h"
+#include "main.h"
 #include "stream_buffer.h"
 #include <errno.h>
 #include <stdio.h>
@@ -31,6 +33,7 @@
 #include "tof_app.h"
 #include "dynamixel.h"
 #include "robot_drive.h"
+#include "mcl_n6.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -289,14 +292,26 @@ void StartMclTask(void *argument)
 {
   /* USER CODE BEGIN mclTask */
   static ld19_scan_t scan;
+  particles_t particles;
+  mcl_init(&particles);
   /* Infinite loop */
   for(;;)
   {
-    if(!ld19_copy_latest_scan(&scan))
-      continue;
+    uint32_t start = HAL_GetTick();
 
-    printf("distance:%d mm\r\n", scan.points[0].distance_mm);
-    osDelay(100);
+    float32_t ranges[1024] = {0};
+    float32_t angles[1024] = {0};
+    Pose2D_t odom = {
+      .x = 0.5,
+      .y = 0.2,
+      .theta = 0
+    };
+    mcl_process(ranges, angles, 128, &particles, odom);
+
+    uint32_t end = HAL_GetTick();
+
+    printf("process time: %d\r\n", end - start);
+    osDelayUntil(1000);
   }
   /* USER CODE END mclTask */
 }
