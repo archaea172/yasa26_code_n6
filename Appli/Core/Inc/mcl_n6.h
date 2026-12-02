@@ -43,6 +43,8 @@ typedef struct
 
     float32_t odom_noise_initial_linear;
     float32_t odom_noise_initial_theta;
+
+    uint32_t scan_skip;
 } mcl_param_t;
 
 HAL_StatusTypeDef mcl_init(particles_t *particles);

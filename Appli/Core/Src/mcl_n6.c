@@ -17,6 +17,7 @@ static mcl_param_t parameters = {
     .distance_sigma = 0.03,
     .odom_noise_initial_linear = 0.1,
     .odom_noise_initial_theta = 0.3,
+    .scan_skip = 5,
 };
 
 static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1, uint32_t rng_value_u2, float32_t *return_value)
@@ -33,14 +34,22 @@ static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1,
     return_value[1] = mean + sigma * z_sin;
 }
 
-static void convert_range2point(const float32_t *ranges, const float32_t *angles,
-                                uint32_t count, point_cloud_t *point_cloud)
+static uint32_t convert_range2point(const float32_t *ranges, const float32_t *angles,
+                                    uint32_t scan_count, point_cloud_t *point_cloud)
 {
-    for (uint32_t i = 0; i < count; ++i)
+    const uint32_t stride = parameters.scan_skip > 0U ? parameters.scan_skip : 1U;
+    const uint32_t point_capacity = sizeof(point_cloud->x) / sizeof(point_cloud->x[0]);
+    const uint32_t sampled_count = scan_count > 0U ? 1U + (scan_count - 1U) / stride : 0U;
+    const uint32_t point_count = sampled_count < point_capacity ? sampled_count : point_capacity;
+
+    for (uint32_t i = 0; i < point_count; ++i)
     {
-        point_cloud->x[i] = ranges[i] * arm_cos_f32(angles[i]);
-        point_cloud->y[i] = ranges[i] * arm_sin_f32(angles[i]);
+        const uint32_t scan_index = i * stride;
+        point_cloud->x[i] = ranges[scan_index] * arm_cos_f32(angles[scan_index]);
+        point_cloud->y[i] = ranges[scan_index] * arm_sin_f32(angles[scan_index]);
     }
+
+    return point_count;
 }
 
 static float32_t calc_log_likelihood(float32_t map_x, float32_t map_y)
@@ -130,9 +139,9 @@ static void update_particles(particles_t *particles, const Pose2D_t odom,
 
 
         if ((HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r1))
-            && (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r2))
-            && (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r3))
-            && (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r4))
+            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r2))
+            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r3))
+            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r4))
         )
             Error_Handler();
 
@@ -162,9 +171,9 @@ HAL_StatusTypeDef mcl_init(particles_t *particles)
     for (int i = 0; i < PARTICLE_NUM; ++i)
     {
         if ((HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r1))
-            && (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r2))
-            && (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r3))
-            && (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r4))
+            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r2))
+            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r3))
+            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r4))
         )
             return HAL_ERROR;
         
@@ -187,10 +196,8 @@ Pose2D_t mcl_process(
     const Pose2D_t odom
 )
 {
-    point_cloud_t point_cloud;
-    const uint32_t point_capacity = sizeof(point_cloud.x) / sizeof(point_cloud.x[0]);
-    const uint32_t point_count = scan_count < point_capacity ? scan_count : point_capacity;
-    convert_range2point(ranges, angles, point_count, &point_cloud);
+    static point_cloud_t point_cloud;
+    const uint32_t point_count = convert_range2point(ranges, angles, scan_count, &point_cloud);
     update_particles(particles, odom, &point_cloud, point_count);
 
     Pose2D_t new_pose;

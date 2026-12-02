@@ -24,6 +24,7 @@
 /* USER CODE BEGIN Includes */
 #include "cmsis_os2.h"
 #include "main.h"
+#include "projdefs.h"
 #include "stream_buffer.h"
 #include <errno.h>
 #include <stdio.h>
@@ -292,15 +293,15 @@ void StartMclTask(void *argument)
 {
   /* USER CODE BEGIN mclTask */
   static ld19_scan_t scan;
-  particles_t particles;
+  static particles_t particles;
   mcl_init(&particles);
   /* Infinite loop */
   for(;;)
   {
     uint32_t start = HAL_GetTick();
 
-    float32_t ranges[1024] = {0};
-    float32_t angles[1024] = {0};
+    static float32_t ranges[1024] = {0};
+    static float32_t angles[1024] = {0};
     Pose2D_t odom = {
       .x = 0.5,
       .y = 0.2,
@@ -310,8 +311,8 @@ void StartMclTask(void *argument)
 
     uint32_t end = HAL_GetTick();
 
-    printf("process time: %d\r\n", end - start);
-    osDelayUntil(1000);
+    printf("process time: %ld\r\n", end - start);
+    osDelayUntil(pdMS_TO_TICKS(1000));
   }
   /* USER CODE END mclTask */
 }
