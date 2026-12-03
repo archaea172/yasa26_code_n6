@@ -24,6 +24,7 @@
 /* USER CODE BEGIN Includes */
 #include "cmsis_os2.h"
 #include "main.h"
+#include "portmacrocommon.h"
 #include "projdefs.h"
 #include "stream_buffer.h"
 #include <errno.h>
@@ -292,6 +293,8 @@ void StartLD19Task(void *argument)
 void StartMclTask(void *argument)
 {
   /* USER CODE BEGIN mclTask */
+  TickType_t lastWakeTime = xTaskGetTickCount();
+  
   static ld19_scan_t scan;
   static particles_t particles;
   mcl_init(&particles);
@@ -312,7 +315,7 @@ void StartMclTask(void *argument)
     uint32_t end = HAL_GetTick();
 
     printf("process time: %ld\r\n", end - start);
-    osDelayUntil(pdMS_TO_TICKS(1000));
+    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(100));
   }
   /* USER CODE END mclTask */
 }

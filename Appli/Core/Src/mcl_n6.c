@@ -6,7 +6,7 @@
 
 extern RNG_HandleTypeDef hrng;
 
-static mcl_param_t parameters = {
+const mcl_param_t parameters = {
     .initial_pose.x = 0.25,
     .initial_pose.y = 0.25,
     .initial_pose.theta = 0,
@@ -22,11 +22,12 @@ static mcl_param_t parameters = {
 
 static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1, uint32_t rng_value_u2, float32_t *return_value)
 {
-    float32_t u1 = 0.5 - (float32_t)rng_value_u1 / UINT32_MAX;
-    float32_t u2 = (float32_t)rng_value_u2 / UINT32_MAX;
+    const float32_t scale = 1.0f / 16777216.0f;  // 1 / 2^24
+    const float32_t u1 = ((rng_value_u1 >> 8) + 1U) * scale;
+    const float32_t u2 =  (rng_value_u2 >> 8)        * scale;
 
     float32_t z1;
-    arm_sqrt_f32(-2.0 * log(u1), &z1);
+    arm_sqrt_f32(-2.0 * logf(u1), &z1);
     float32_t z_cos = z1 * arm_cos_f32(2 * PI * u2);
     float32_t z_sin = z1 * arm_sin_f32(2 * PI * u2);
 
@@ -108,9 +109,10 @@ static void update_particles_weight(particles_t *particles, const point_cloud_t 
         particles->weight[i] = expf(particles->weight[i] - max_log_likelihood);
         weight_sum += particles->weight[i];
     }
+    const float32_t inv_weight_sum = 1.0f / weight_sum;
     for (int i = 0; i < PARTICLE_NUM; ++i)
     {
-        particles->weight[i] /= weight_sum;
+        particles->weight[i] *= inv_weight_sum;
     }
 }
 
