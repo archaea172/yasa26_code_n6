@@ -106,6 +106,13 @@ const osThreadAttr_t dynamixelTask_attributes = {
   .priority = (osPriority_t) osPriorityLow,
   .stack_size = 128 * 4
 };
+/* Definitions for odomTask */
+osThreadId_t odomTaskHandle;
+const osThreadAttr_t odomTask_attributes = {
+  .name = "odomTask",
+  .priority = (osPriority_t) osPriorityLow,
+  .stack_size = 128 * 4
+};
 /* Definitions for debugQueue */
 osMessageQueueId_t debugQueueHandle;
 const osMessageQueueAttr_t debugQueue_attributes = {
@@ -115,6 +122,16 @@ const osMessageQueueAttr_t debugQueue_attributes = {
 osMessageQueueId_t robotVelQueueHandle;
 const osMessageQueueAttr_t robotVelQueue_attributes = {
   .name = "robotVelQueue"
+};
+/* Definitions for odomQueue */
+osMessageQueueId_t odomQueueHandle;
+const osMessageQueueAttr_t odomQueue_attributes = {
+  .name = "odomQueue"
+};
+/* Definitions for poseQueue */
+osMessageQueueId_t poseQueueHandle;
+const osMessageQueueAttr_t poseQueue_attributes = {
+  .name = "poseQueue"
 };
 
 /* Private function prototypes -----------------------------------------------*/
@@ -150,6 +167,10 @@ void MX_FREERTOS_Init(void) {
   debugQueueHandle = osMessageQueueNew (16, sizeof(debug_message_t), &debugQueue_attributes);
   /* creation of robotVelQueue */
   robotVelQueueHandle = osMessageQueueNew (16, sizeof(robot_vel_t), &robotVelQueue_attributes);
+  /* creation of odomQueue */
+  odomQueueHandle = osMessageQueueNew (1, sizeof(Pose2D_t), &odomQueue_attributes);
+  /* creation of poseQueue */
+  poseQueueHandle = osMessageQueueNew (1, sizeof(Pose2D_t), &poseQueue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
@@ -168,6 +189,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of dynamixelTask */
   dynamixelTaskHandle = osThreadNew(StartDynamixelTask, NULL, &dynamixelTask_attributes);
+
+  /* creation of odomTask */
+  odomTaskHandle = osThreadNew(startOdomTask, NULL, &odomTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -367,6 +391,24 @@ void StartDynamixelTask(void *argument)
     drive_send(request.vel_parallel, request.omega);
   }
   /* USER CODE END dynamixelTask */
+}
+
+/* USER CODE BEGIN Header_startOdomTask */
+/**
+* @brief Function implementing the odomTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_startOdomTask */
+void startOdomTask(void *argument)
+{
+  /* USER CODE BEGIN odomTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END odomTask */
 }
 
 /* Private application code --------------------------------------------------*/
