@@ -59,6 +59,18 @@ set(VL53L5CX_ROOT
     "${CMAKE_CURRENT_SOURCE_DIR}/../Drivers/VL53L5CX"
 )
 
+# CMSIS-DSP
+set(CMSISCORE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../Drivers/CMSIS"
+)
+
+# Cortex-M55 Helium
+set(HELIUM ON)
+set(LOOPUNROLL ON)
+
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/CMSIS-DSP/Source"
+                 "${CMAKE_CURRENT_BINARY_DIR}/CMSIS-DSP")
+
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
@@ -76,6 +88,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     "${CMAKE_SOURCE_DIR}/Core/Src/tof_app.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/dynamixel.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/robot_drive.c"
+    "${CMAKE_SOURCE_DIR}/Core/Src/mcl_n6.c"
 )
 
 # Link directories setup
@@ -84,8 +97,13 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # Add linked libraries
-target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE
+target_link_libraries(${CMAKE_PROJECT_NAME}
     # Add user defined libraries
+    CMSISDSP
+)
+
+target_compile_options(CMSISDSP PRIVATE
+    -O3
 )
 
 # Remove wrong libob.a library dependency when using cpp files
