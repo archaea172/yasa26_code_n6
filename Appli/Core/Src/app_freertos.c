@@ -310,7 +310,7 @@ void StartMclTask(void *argument)
       .y = 0.2,
       .theta = 0
     };
-    mcl_process(ranges, angles, 128, &particles, odom);
+    mcl_process(ranges, angles, 450, &particles, odom);
 
     uint32_t end = HAL_GetTick();
 

@@ -1,6 +1,8 @@
 #include "mcl_n6.h"
+#include "main.h"
 #include "stm32n6xx_hal_def.h"
 #include "mcl_map.h"
+#include "stm32n6xx_hal_rng.h"
 
 #include <math.h>
 
@@ -163,7 +165,40 @@ static void update_particles(particles_t *particles, const Pose2D_t odom,
 
 static void resample_particles(particles_t *particles)
 {
+    static Pose2D_t next_pose[PARTICLE_NUM];
+    uint32_t r_u32;
+    if (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &r_u32))
+        Error_Handler();
 
+    const double offset = (r_u32 >> 8) / 16777216.0;
+    double total_weight = 0.0;
+    for (int i = 0; i < PARTICLE_NUM; ++i)
+        total_weight += particles->weight[i];
+
+    const double step = total_weight / PARTICLE_NUM;
+    int source = 0;
+    double cumulative = particles->weight[source];
+
+    for (int i = 0; i < PARTICLE_NUM; ++i)
+    {
+        const double target = (i + offset) * step;
+        while (target >= cumulative && source + 1 < PARTICLE_NUM)
+        {
+            ++source;
+            cumulative += particles->weight[source];
+        }
+        next_pose[i].x = particles->x[source];
+        next_pose[i].y = particles->y[source];
+        next_pose[i].theta = particles->theta[source];
+    }
+
+    for (int i = 0; i < PARTICLE_NUM; ++i)
+    {
+        particles->x[i] = next_pose[i].x;
+        particles->y[i] = next_pose[i].y;
+        particles->theta[i] = next_pose[i].theta;
+        particles->weight[i] = 1.0f / PARTICLE_NUM;
+    }
 }
 
 HAL_StatusTypeDef mcl_init(particles_t *particles)
@@ -220,7 +255,12 @@ Pose2D_t mcl_process(
 
     arm_atan2_f32(sin_sum, cos_sum, &new_pose.theta);
     
-    // resample_particles(particles);
+    float32_t sum_w2 = 0.0;
+    for (int i = 0; i < PARTICLE_NUM; ++i)
+        sum_w2 += particles->weight[i] * particles->weight[i];
+    float n_eff = 1.0 / sum_w2;
+    if (n_eff < 0.5 * PARTICLE_NUM)
+        resample_particles(particles);
 
     return new_pose;
 }
