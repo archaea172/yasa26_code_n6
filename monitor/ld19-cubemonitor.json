@@ -1,0 +1,793 @@
+[
+  {
+    "id": "6c64313900000001",
+    "type": "tab",
+    "label": "LD19 Scan",
+    "info": "Appli scan.2 @ 0x3408B0BC, stride 16. Verify after relinking."
+  },
+  {
+    "id": "6c64313900000002",
+    "type": "ui_tab",
+    "name": "LD19",
+    "icon": "dashboard",
+    "order": 2
+  },
+  {
+    "id": "6c64313900000003",
+    "type": "ui_group",
+    "name": "LD19 Scan",
+    "tab": "6c64313900000002",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "6c64313900000004",
+    "type": "ui_button",
+    "z": "6c64313900000001",
+    "group": "6c64313900000003",
+    "order": 1,
+    "width": "6",
+    "height": "1",
+    "label": "START Acquisition",
+    "topic": "start",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "6c64313900000006"
+      ]
+    ]
+  },
+  {
+    "id": "6c64313900000005",
+    "type": "ui_button",
+    "z": "6c64313900000001",
+    "group": "6c64313900000003",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "label": "STOP Acquisition",
+    "topic": "stop",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 140,
+    "y": 140,
+    "wires": [
+      [
+        "6c64313900000006"
+      ]
+    ]
+  },
+  {
+    "id": "6c64313900000006",
+    "type": "variables",
+    "z": "6c64313900000001",
+    "groupname": "LD19 scan",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "count",
+        "address": "0x3408d0bc",
+        "type": "5"
+      },
+      {
+        "name": "mm0",
+        "address": "0x3408b0bc",
+        "type": "3"
+      },
+      {
+        "name": "deg0",
+        "address": "0x3408b0c0",
+        "type": "9"
+      },
+      {
+        "name": "mm16",
+        "address": "0x3408b13c",
+        "type": "3"
+      },
+      {
+        "name": "deg16",
+        "address": "0x3408b140",
+        "type": "9"
+      },
+      {
+        "name": "mm32",
+        "address": "0x3408b1bc",
+        "type": "3"
+      },
+      {
+        "name": "deg32",
+        "address": "0x3408b1c0",
+        "type": "9"
+      },
+      {
+        "name": "mm48",
+        "address": "0x3408b23c",
+        "type": "3"
+      },
+      {
+        "name": "deg48",
+        "address": "0x3408b240",
+        "type": "9"
+      },
+      {
+        "name": "mm64",
+        "address": "0x3408b2bc",
+        "type": "3"
+      },
+      {
+        "name": "deg64",
+        "address": "0x3408b2c0",
+        "type": "9"
+      },
+      {
+        "name": "mm80",
+        "address": "0x3408b33c",
+        "type": "3"
+      },
+      {
+        "name": "deg80",
+        "address": "0x3408b340",
+        "type": "9"
+      },
+      {
+        "name": "mm96",
+        "address": "0x3408b3bc",
+        "type": "3"
+      },
+      {
+        "name": "deg96",
+        "address": "0x3408b3c0",
+        "type": "9"
+      },
+      {
+        "name": "mm112",
+        "address": "0x3408b43c",
+        "type": "3"
+      },
+      {
+        "name": "deg112",
+        "address": "0x3408b440",
+        "type": "9"
+      },
+      {
+        "name": "mm128",
+        "address": "0x3408b4bc",
+        "type": "3"
+      },
+      {
+        "name": "deg128",
+        "address": "0x3408b4c0",
+        "type": "9"
+      },
+      {
+        "name": "mm144",
+        "address": "0x3408b53c",
+        "type": "3"
+      },
+      {
+        "name": "deg144",
+        "address": "0x3408b540",
+        "type": "9"
+      },
+      {
+        "name": "mm160",
+        "address": "0x3408b5bc",
+        "type": "3"
+      },
+      {
+        "name": "deg160",
+        "address": "0x3408b5c0",
+        "type": "9"
+      },
+      {
+        "name": "mm176",
+        "address": "0x3408b63c",
+        "type": "3"
+      },
+      {
+        "name": "deg176",
+        "address": "0x3408b640",
+        "type": "9"
+      },
+      {
+        "name": "mm192",
+        "address": "0x3408b6bc",
+        "type": "3"
+      },
+      {
+        "name": "deg192",
+        "address": "0x3408b6c0",
+        "type": "9"
+      },
+      {
+        "name": "mm208",
+        "address": "0x3408b73c",
+        "type": "3"
+      },
+      {
+        "name": "deg208",
+        "address": "0x3408b740",
+        "type": "9"
+      },
+      {
+        "name": "mm224",
+        "address": "0x3408b7bc",
+        "type": "3"
+      },
+      {
+        "name": "deg224",
+        "address": "0x3408b7c0",
+        "type": "9"
+      },
+      {
+        "name": "mm240",
+        "address": "0x3408b83c",
+        "type": "3"
+      },
+      {
+        "name": "deg240",
+        "address": "0x3408b840",
+        "type": "9"
+      },
+      {
+        "name": "mm256",
+        "address": "0x3408b8bc",
+        "type": "3"
+      },
+      {
+        "name": "deg256",
+        "address": "0x3408b8c0",
+        "type": "9"
+      },
+      {
+        "name": "mm272",
+        "address": "0x3408b93c",
+        "type": "3"
+      },
+      {
+        "name": "deg272",
+        "address": "0x3408b940",
+        "type": "9"
+      },
+      {
+        "name": "mm288",
+        "address": "0x3408b9bc",
+        "type": "3"
+      },
+      {
+        "name": "deg288",
+        "address": "0x3408b9c0",
+        "type": "9"
+      },
+      {
+        "name": "mm304",
+        "address": "0x3408ba3c",
+        "type": "3"
+      },
+      {
+        "name": "deg304",
+        "address": "0x3408ba40",
+        "type": "9"
+      },
+      {
+        "name": "mm320",
+        "address": "0x3408babc",
+        "type": "3"
+      },
+      {
+        "name": "deg320",
+        "address": "0x3408bac0",
+        "type": "9"
+      },
+      {
+        "name": "mm336",
+        "address": "0x3408bb3c",
+        "type": "3"
+      },
+      {
+        "name": "deg336",
+        "address": "0x3408bb40",
+        "type": "9"
+      },
+      {
+        "name": "mm352",
+        "address": "0x3408bbbc",
+        "type": "3"
+      },
+      {
+        "name": "deg352",
+        "address": "0x3408bbc0",
+        "type": "9"
+      },
+      {
+        "name": "mm368",
+        "address": "0x3408bc3c",
+        "type": "3"
+      },
+      {
+        "name": "deg368",
+        "address": "0x3408bc40",
+        "type": "9"
+      },
+      {
+        "name": "mm384",
+        "address": "0x3408bcbc",
+        "type": "3"
+      },
+      {
+        "name": "deg384",
+        "address": "0x3408bcc0",
+        "type": "9"
+      },
+      {
+        "name": "mm400",
+        "address": "0x3408bd3c",
+        "type": "3"
+      },
+      {
+        "name": "deg400",
+        "address": "0x3408bd40",
+        "type": "9"
+      },
+      {
+        "name": "mm416",
+        "address": "0x3408bdbc",
+        "type": "3"
+      },
+      {
+        "name": "deg416",
+        "address": "0x3408bdc0",
+        "type": "9"
+      },
+      {
+        "name": "mm432",
+        "address": "0x3408be3c",
+        "type": "3"
+      },
+      {
+        "name": "deg432",
+        "address": "0x3408be40",
+        "type": "9"
+      },
+      {
+        "name": "mm448",
+        "address": "0x3408bebc",
+        "type": "3"
+      },
+      {
+        "name": "deg448",
+        "address": "0x3408bec0",
+        "type": "9"
+      },
+      {
+        "name": "mm464",
+        "address": "0x3408bf3c",
+        "type": "3"
+      },
+      {
+        "name": "deg464",
+        "address": "0x3408bf40",
+        "type": "9"
+      },
+      {
+        "name": "mm480",
+        "address": "0x3408bfbc",
+        "type": "3"
+      },
+      {
+        "name": "deg480",
+        "address": "0x3408bfc0",
+        "type": "9"
+      },
+      {
+        "name": "mm496",
+        "address": "0x3408c03c",
+        "type": "3"
+      },
+      {
+        "name": "deg496",
+        "address": "0x3408c040",
+        "type": "9"
+      },
+      {
+        "name": "mm512",
+        "address": "0x3408c0bc",
+        "type": "3"
+      },
+      {
+        "name": "deg512",
+        "address": "0x3408c0c0",
+        "type": "9"
+      },
+      {
+        "name": "mm528",
+        "address": "0x3408c13c",
+        "type": "3"
+      },
+      {
+        "name": "deg528",
+        "address": "0x3408c140",
+        "type": "9"
+      },
+      {
+        "name": "mm544",
+        "address": "0x3408c1bc",
+        "type": "3"
+      },
+      {
+        "name": "deg544",
+        "address": "0x3408c1c0",
+        "type": "9"
+      },
+      {
+        "name": "mm560",
+        "address": "0x3408c23c",
+        "type": "3"
+      },
+      {
+        "name": "deg560",
+        "address": "0x3408c240",
+        "type": "9"
+      },
+      {
+        "name": "mm576",
+        "address": "0x3408c2bc",
+        "type": "3"
+      },
+      {
+        "name": "deg576",
+        "address": "0x3408c2c0",
+        "type": "9"
+      },
+      {
+        "name": "mm592",
+        "address": "0x3408c33c",
+        "type": "3"
+      },
+      {
+        "name": "deg592",
+        "address": "0x3408c340",
+        "type": "9"
+      },
+      {
+        "name": "mm608",
+        "address": "0x3408c3bc",
+        "type": "3"
+      },
+      {
+        "name": "deg608",
+        "address": "0x3408c3c0",
+        "type": "9"
+      },
+      {
+        "name": "mm624",
+        "address": "0x3408c43c",
+        "type": "3"
+      },
+      {
+        "name": "deg624",
+        "address": "0x3408c440",
+        "type": "9"
+      },
+      {
+        "name": "mm640",
+        "address": "0x3408c4bc",
+        "type": "3"
+      },
+      {
+        "name": "deg640",
+        "address": "0x3408c4c0",
+        "type": "9"
+      },
+      {
+        "name": "mm656",
+        "address": "0x3408c53c",
+        "type": "3"
+      },
+      {
+        "name": "deg656",
+        "address": "0x3408c540",
+        "type": "9"
+      },
+      {
+        "name": "mm672",
+        "address": "0x3408c5bc",
+        "type": "3"
+      },
+      {
+        "name": "deg672",
+        "address": "0x3408c5c0",
+        "type": "9"
+      },
+      {
+        "name": "mm688",
+        "address": "0x3408c63c",
+        "type": "3"
+      },
+      {
+        "name": "deg688",
+        "address": "0x3408c640",
+        "type": "9"
+      },
+      {
+        "name": "mm704",
+        "address": "0x3408c6bc",
+        "type": "3"
+      },
+      {
+        "name": "deg704",
+        "address": "0x3408c6c0",
+        "type": "9"
+      },
+      {
+        "name": "mm720",
+        "address": "0x3408c73c",
+        "type": "3"
+      },
+      {
+        "name": "deg720",
+        "address": "0x3408c740",
+        "type": "9"
+      },
+      {
+        "name": "mm736",
+        "address": "0x3408c7bc",
+        "type": "3"
+      },
+      {
+        "name": "deg736",
+        "address": "0x3408c7c0",
+        "type": "9"
+      },
+      {
+        "name": "mm752",
+        "address": "0x3408c83c",
+        "type": "3"
+      },
+      {
+        "name": "deg752",
+        "address": "0x3408c840",
+        "type": "9"
+      },
+      {
+        "name": "mm768",
+        "address": "0x3408c8bc",
+        "type": "3"
+      },
+      {
+        "name": "deg768",
+        "address": "0x3408c8c0",
+        "type": "9"
+      },
+      {
+        "name": "mm784",
+        "address": "0x3408c93c",
+        "type": "3"
+      },
+      {
+        "name": "deg784",
+        "address": "0x3408c940",
+        "type": "9"
+      },
+      {
+        "name": "mm800",
+        "address": "0x3408c9bc",
+        "type": "3"
+      },
+      {
+        "name": "deg800",
+        "address": "0x3408c9c0",
+        "type": "9"
+      },
+      {
+        "name": "mm816",
+        "address": "0x3408ca3c",
+        "type": "3"
+      },
+      {
+        "name": "deg816",
+        "address": "0x3408ca40",
+        "type": "9"
+      },
+      {
+        "name": "mm832",
+        "address": "0x3408cabc",
+        "type": "3"
+      },
+      {
+        "name": "deg832",
+        "address": "0x3408cac0",
+        "type": "9"
+      },
+      {
+        "name": "mm848",
+        "address": "0x3408cb3c",
+        "type": "3"
+      },
+      {
+        "name": "deg848",
+        "address": "0x3408cb40",
+        "type": "9"
+      },
+      {
+        "name": "mm864",
+        "address": "0x3408cbbc",
+        "type": "3"
+      },
+      {
+        "name": "deg864",
+        "address": "0x3408cbc0",
+        "type": "9"
+      },
+      {
+        "name": "mm880",
+        "address": "0x3408cc3c",
+        "type": "3"
+      },
+      {
+        "name": "deg880",
+        "address": "0x3408cc40",
+        "type": "9"
+      },
+      {
+        "name": "mm896",
+        "address": "0x3408ccbc",
+        "type": "3"
+      },
+      {
+        "name": "deg896",
+        "address": "0x3408ccc0",
+        "type": "9"
+      },
+      {
+        "name": "mm912",
+        "address": "0x3408cd3c",
+        "type": "3"
+      },
+      {
+        "name": "deg912",
+        "address": "0x3408cd40",
+        "type": "9"
+      },
+      {
+        "name": "mm928",
+        "address": "0x3408cdbc",
+        "type": "3"
+      },
+      {
+        "name": "deg928",
+        "address": "0x3408cdc0",
+        "type": "9"
+      },
+      {
+        "name": "mm944",
+        "address": "0x3408ce3c",
+        "type": "3"
+      },
+      {
+        "name": "deg944",
+        "address": "0x3408ce40",
+        "type": "9"
+      },
+      {
+        "name": "mm960",
+        "address": "0x3408cebc",
+        "type": "3"
+      },
+      {
+        "name": "deg960",
+        "address": "0x3408cec0",
+        "type": "9"
+      },
+      {
+        "name": "mm976",
+        "address": "0x3408cf3c",
+        "type": "3"
+      },
+      {
+        "name": "deg976",
+        "address": "0x3408cf40",
+        "type": "9"
+      },
+      {
+        "name": "mm992",
+        "address": "0x3408cfbc",
+        "type": "3"
+      },
+      {
+        "name": "deg992",
+        "address": "0x3408cfc0",
+        "type": "9"
+      },
+      {
+        "name": "mm1008",
+        "address": "0x3408d03c",
+        "type": "3"
+      },
+      {
+        "name": "deg1008",
+        "address": "0x3408d040",
+        "type": "9"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "2",
+    "triggerstartmode": "manual",
+    "openStatus": false,
+    "lastImportedTime": -1,
+    "x": 370,
+    "y": 100,
+    "wires": [
+      [
+        "6c64313900000007"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "6c64313900000007",
+    "type": "acquisition out",
+    "z": "6c64313900000001",
+    "name": "LD19 Probe Out",
+    "probeconfig": "",
+    "x": 600,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "6c64313900000008",
+    "type": "acquisition in",
+    "z": "6c64313900000001",
+    "name": "LD19 Probe In",
+    "probeconfig": "",
+    "x": 150,
+    "y": 240,
+    "wires": [
+      [
+        "6c64313900000009"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "6c64313900000009",
+    "type": "function",
+    "z": "6c64313900000001",
+    "name": "LD19 polar to XY",
+    "func": "const input = msg.payload;\nif (!input || input.groupname !== \"LD19 scan\" || !Array.isArray(input.data)) return null;\nconst channels = input.data;\nif (channels.length !== 129 || !channels[0].length) return null;\nconst sample = channels[0].length - 1;\nconst count = channels[0][sample].y;\nif (!Number.isInteger(count) || count < 0 || count > 1024) return null;\nconst points = [];\nfor (let i = 0; i < count; i += 16) {\n    const channel = 1 + 2 * (i / 16);\n    const distance = channels[channel][sample]?.y;\n    const degrees = channels[channel + 1][sample]?.y;\n    if (!(distance > 0) || !Number.isFinite(degrees) || degrees < 0 || degrees >= 360) continue;\n    const radians = degrees * Math.PI / 180;\n    points.push({ x: distance * Math.sin(radians), y: -distance * Math.cos(radians) });\n}\nmsg.payload = { count, points };\nreturn msg;",
+    "outputs": 1,
+    "x": 375,
+    "y": 240,
+    "wires": [
+      [
+        "6c64313900000010"
+      ]
+    ]
+  },
+  {
+    "id": "6c64313900000010",
+    "type": "ui_template",
+    "z": "6c64313900000001",
+    "group": "6c64313900000003",
+    "name": "LD19 Scan",
+    "order": 3,
+    "width": "12",
+    "height": "0",
+    "format": "<div>1回転 {{msg.payload.count}} 点 ／ 16点ごとに表示</div>\n<svg viewBox=\"-3200 -3200 6400 6400\" style=\"width:100%;max-height:65vh;background:#17212b\" aria-label=\"LD19 スキャン 正面が上\">\n  <g fill=\"none\" stroke=\"#536579\" stroke-width=\"9\">\n    <circle r=\"1000\"/><circle r=\"2000\"/><circle r=\"3000\"/>\n    <path d=\"M-3000 0H3000 M0 -3000V3000\"/>\n  </g>\n  <g fill=\"#c6d4de\" font-size=\"150\">\n    <text x=\"70\" y=\"-2820\">正面</text><text x=\"75\" y=\"-1000\">1 m</text>\n  </g>\n  <circle r=\"35\" fill=\"#ffc766\"/>\n  <circle ng-repeat=\"p in msg.payload.points track by $index\" ng-attr-cx=\"{{p.x}}\" ng-attr-cy=\"{{p.y}}\" r=\"25\" fill=\"#69e7c2\"/>\n</svg>",
+    "templateScope": "local",
+    "x": 595,
+    "y": 240,
+    "wires": [
+      []
+    ]
+  }
+]
