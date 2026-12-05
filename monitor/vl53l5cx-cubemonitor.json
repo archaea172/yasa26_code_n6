@@ -1,0 +1,789 @@
+[
+  {
+    "id": "7653356300000001",
+    "type": "tab",
+    "label": "VL53L5CX 8x8",
+    "disabled": false,
+    "info": "vl53l5cx_latest_zone @ 0x340910ee (192 bytes). Check the Appli ELF after relinking. Register order: 64 signed 16-bit distances, then 64 unsigned 8-bit valid flags."
+  },
+  {
+    "id": "7653356300000002",
+    "type": "ui_tab",
+    "name": "VL53L5CX",
+    "icon": "dashboard",
+    "order": 3
+  },
+  {
+    "id": "7653356300000003",
+    "type": "ui_group",
+    "name": "8×8 ゾーン",
+    "tab": "7653356300000002",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "7653356300000004",
+    "type": "ui_button",
+    "z": "7653356300000001",
+    "group": "7653356300000003",
+    "order": 1,
+    "width": "6",
+    "height": "1",
+    "label": "START Acquisition",
+    "topic": "start",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "7653356300000006"
+      ]
+    ]
+  },
+  {
+    "id": "7653356300000005",
+    "type": "ui_button",
+    "z": "7653356300000001",
+    "group": "7653356300000003",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "label": "STOP Acquisition",
+    "topic": "stop",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 140,
+    "y": 140,
+    "wires": [
+      [
+        "7653356300000006"
+      ]
+    ]
+  },
+  {
+    "id": "7653356300000006",
+    "type": "variables",
+    "z": "7653356300000001",
+    "groupname": "VL53L5CX zones",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "distance_mm[0]",
+        "address": "0x340910ee",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[1]",
+        "address": "0x340910f0",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[2]",
+        "address": "0x340910f2",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[3]",
+        "address": "0x340910f4",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[4]",
+        "address": "0x340910f6",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[5]",
+        "address": "0x340910f8",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[6]",
+        "address": "0x340910fa",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[7]",
+        "address": "0x340910fc",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[8]",
+        "address": "0x340910fe",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[9]",
+        "address": "0x34091100",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[10]",
+        "address": "0x34091102",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[11]",
+        "address": "0x34091104",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[12]",
+        "address": "0x34091106",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[13]",
+        "address": "0x34091108",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[14]",
+        "address": "0x3409110a",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[15]",
+        "address": "0x3409110c",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[16]",
+        "address": "0x3409110e",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[17]",
+        "address": "0x34091110",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[18]",
+        "address": "0x34091112",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[19]",
+        "address": "0x34091114",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[20]",
+        "address": "0x34091116",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[21]",
+        "address": "0x34091118",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[22]",
+        "address": "0x3409111a",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[23]",
+        "address": "0x3409111c",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[24]",
+        "address": "0x3409111e",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[25]",
+        "address": "0x34091120",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[26]",
+        "address": "0x34091122",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[27]",
+        "address": "0x34091124",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[28]",
+        "address": "0x34091126",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[29]",
+        "address": "0x34091128",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[30]",
+        "address": "0x3409112a",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[31]",
+        "address": "0x3409112c",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[32]",
+        "address": "0x3409112e",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[33]",
+        "address": "0x34091130",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[34]",
+        "address": "0x34091132",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[35]",
+        "address": "0x34091134",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[36]",
+        "address": "0x34091136",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[37]",
+        "address": "0x34091138",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[38]",
+        "address": "0x3409113a",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[39]",
+        "address": "0x3409113c",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[40]",
+        "address": "0x3409113e",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[41]",
+        "address": "0x34091140",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[42]",
+        "address": "0x34091142",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[43]",
+        "address": "0x34091144",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[44]",
+        "address": "0x34091146",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[45]",
+        "address": "0x34091148",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[46]",
+        "address": "0x3409114a",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[47]",
+        "address": "0x3409114c",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[48]",
+        "address": "0x3409114e",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[49]",
+        "address": "0x34091150",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[50]",
+        "address": "0x34091152",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[51]",
+        "address": "0x34091154",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[52]",
+        "address": "0x34091156",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[53]",
+        "address": "0x34091158",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[54]",
+        "address": "0x3409115a",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[55]",
+        "address": "0x3409115c",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[56]",
+        "address": "0x3409115e",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[57]",
+        "address": "0x34091160",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[58]",
+        "address": "0x34091162",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[59]",
+        "address": "0x34091164",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[60]",
+        "address": "0x34091166",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[61]",
+        "address": "0x34091168",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[62]",
+        "address": "0x3409116a",
+        "type": "4"
+      },
+      {
+        "name": "distance_mm[63]",
+        "address": "0x3409116c",
+        "type": "4"
+      },
+      {
+        "name": "valid[0]",
+        "address": "0x3409116e",
+        "type": "1"
+      },
+      {
+        "name": "valid[1]",
+        "address": "0x3409116f",
+        "type": "1"
+      },
+      {
+        "name": "valid[2]",
+        "address": "0x34091170",
+        "type": "1"
+      },
+      {
+        "name": "valid[3]",
+        "address": "0x34091171",
+        "type": "1"
+      },
+      {
+        "name": "valid[4]",
+        "address": "0x34091172",
+        "type": "1"
+      },
+      {
+        "name": "valid[5]",
+        "address": "0x34091173",
+        "type": "1"
+      },
+      {
+        "name": "valid[6]",
+        "address": "0x34091174",
+        "type": "1"
+      },
+      {
+        "name": "valid[7]",
+        "address": "0x34091175",
+        "type": "1"
+      },
+      {
+        "name": "valid[8]",
+        "address": "0x34091176",
+        "type": "1"
+      },
+      {
+        "name": "valid[9]",
+        "address": "0x34091177",
+        "type": "1"
+      },
+      {
+        "name": "valid[10]",
+        "address": "0x34091178",
+        "type": "1"
+      },
+      {
+        "name": "valid[11]",
+        "address": "0x34091179",
+        "type": "1"
+      },
+      {
+        "name": "valid[12]",
+        "address": "0x3409117a",
+        "type": "1"
+      },
+      {
+        "name": "valid[13]",
+        "address": "0x3409117b",
+        "type": "1"
+      },
+      {
+        "name": "valid[14]",
+        "address": "0x3409117c",
+        "type": "1"
+      },
+      {
+        "name": "valid[15]",
+        "address": "0x3409117d",
+        "type": "1"
+      },
+      {
+        "name": "valid[16]",
+        "address": "0x3409117e",
+        "type": "1"
+      },
+      {
+        "name": "valid[17]",
+        "address": "0x3409117f",
+        "type": "1"
+      },
+      {
+        "name": "valid[18]",
+        "address": "0x34091180",
+        "type": "1"
+      },
+      {
+        "name": "valid[19]",
+        "address": "0x34091181",
+        "type": "1"
+      },
+      {
+        "name": "valid[20]",
+        "address": "0x34091182",
+        "type": "1"
+      },
+      {
+        "name": "valid[21]",
+        "address": "0x34091183",
+        "type": "1"
+      },
+      {
+        "name": "valid[22]",
+        "address": "0x34091184",
+        "type": "1"
+      },
+      {
+        "name": "valid[23]",
+        "address": "0x34091185",
+        "type": "1"
+      },
+      {
+        "name": "valid[24]",
+        "address": "0x34091186",
+        "type": "1"
+      },
+      {
+        "name": "valid[25]",
+        "address": "0x34091187",
+        "type": "1"
+      },
+      {
+        "name": "valid[26]",
+        "address": "0x34091188",
+        "type": "1"
+      },
+      {
+        "name": "valid[27]",
+        "address": "0x34091189",
+        "type": "1"
+      },
+      {
+        "name": "valid[28]",
+        "address": "0x3409118a",
+        "type": "1"
+      },
+      {
+        "name": "valid[29]",
+        "address": "0x3409118b",
+        "type": "1"
+      },
+      {
+        "name": "valid[30]",
+        "address": "0x3409118c",
+        "type": "1"
+      },
+      {
+        "name": "valid[31]",
+        "address": "0x3409118d",
+        "type": "1"
+      },
+      {
+        "name": "valid[32]",
+        "address": "0x3409118e",
+        "type": "1"
+      },
+      {
+        "name": "valid[33]",
+        "address": "0x3409118f",
+        "type": "1"
+      },
+      {
+        "name": "valid[34]",
+        "address": "0x34091190",
+        "type": "1"
+      },
+      {
+        "name": "valid[35]",
+        "address": "0x34091191",
+        "type": "1"
+      },
+      {
+        "name": "valid[36]",
+        "address": "0x34091192",
+        "type": "1"
+      },
+      {
+        "name": "valid[37]",
+        "address": "0x34091193",
+        "type": "1"
+      },
+      {
+        "name": "valid[38]",
+        "address": "0x34091194",
+        "type": "1"
+      },
+      {
+        "name": "valid[39]",
+        "address": "0x34091195",
+        "type": "1"
+      },
+      {
+        "name": "valid[40]",
+        "address": "0x34091196",
+        "type": "1"
+      },
+      {
+        "name": "valid[41]",
+        "address": "0x34091197",
+        "type": "1"
+      },
+      {
+        "name": "valid[42]",
+        "address": "0x34091198",
+        "type": "1"
+      },
+      {
+        "name": "valid[43]",
+        "address": "0x34091199",
+        "type": "1"
+      },
+      {
+        "name": "valid[44]",
+        "address": "0x3409119a",
+        "type": "1"
+      },
+      {
+        "name": "valid[45]",
+        "address": "0x3409119b",
+        "type": "1"
+      },
+      {
+        "name": "valid[46]",
+        "address": "0x3409119c",
+        "type": "1"
+      },
+      {
+        "name": "valid[47]",
+        "address": "0x3409119d",
+        "type": "1"
+      },
+      {
+        "name": "valid[48]",
+        "address": "0x3409119e",
+        "type": "1"
+      },
+      {
+        "name": "valid[49]",
+        "address": "0x3409119f",
+        "type": "1"
+      },
+      {
+        "name": "valid[50]",
+        "address": "0x340911a0",
+        "type": "1"
+      },
+      {
+        "name": "valid[51]",
+        "address": "0x340911a1",
+        "type": "1"
+      },
+      {
+        "name": "valid[52]",
+        "address": "0x340911a2",
+        "type": "1"
+      },
+      {
+        "name": "valid[53]",
+        "address": "0x340911a3",
+        "type": "1"
+      },
+      {
+        "name": "valid[54]",
+        "address": "0x340911a4",
+        "type": "1"
+      },
+      {
+        "name": "valid[55]",
+        "address": "0x340911a5",
+        "type": "1"
+      },
+      {
+        "name": "valid[56]",
+        "address": "0x340911a6",
+        "type": "1"
+      },
+      {
+        "name": "valid[57]",
+        "address": "0x340911a7",
+        "type": "1"
+      },
+      {
+        "name": "valid[58]",
+        "address": "0x340911a8",
+        "type": "1"
+      },
+      {
+        "name": "valid[59]",
+        "address": "0x340911a9",
+        "type": "1"
+      },
+      {
+        "name": "valid[60]",
+        "address": "0x340911aa",
+        "type": "1"
+      },
+      {
+        "name": "valid[61]",
+        "address": "0x340911ab",
+        "type": "1"
+      },
+      {
+        "name": "valid[62]",
+        "address": "0x340911ac",
+        "type": "1"
+      },
+      {
+        "name": "valid[63]",
+        "address": "0x340911ad",
+        "type": "1"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "10",
+    "frequency": "10",
+    "triggerstartmode": "manual",
+    "lastImportedTime": -1,
+    "openStatus": false,
+    "x": 360,
+    "y": 100,
+    "wires": [
+      [
+        "7653356300000007"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "7653356300000007",
+    "type": "acquisition out",
+    "z": "7653356300000001",
+    "name": "VL53L5CX Probe Out",
+    "probeconfig": "",
+    "x": 620,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "7653356300000008",
+    "type": "acquisition in",
+    "z": "7653356300000001",
+    "name": "VL53L5CX Probe In",
+    "probeconfig": "",
+    "x": 145,
+    "y": 240,
+    "wires": [
+      [
+        "7653356300000009"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "7653356300000009",
+    "type": "function",
+    "z": "7653356300000001",
+    "name": "Format 64 zones",
+    "func": "const frame = msg.payload;\nif (!frame || frame.groupname !== \"VL53L5CX zones\" || !Array.isArray(frame.data)) return null;\n\nconst channels = frame.data;\nconst zoneCount = 64;\nif (channels.length !== 2 * zoneCount || !Array.isArray(channels[0])) return null;\nconst sampleCount = channels[0].length;\nif (!sampleCount || !channels.every(channel => Array.isArray(channel) && channel.length === sampleCount)) return null;\n\nconst last = sampleCount - 1;\nconst zones = [];\nlet validCount = 0;\nfor (let zone = 0; zone < zoneCount; zone++) {\n    const distance = channels[zone][last]?.y;\n    const flag = channels[zoneCount + zone][last]?.y;\n    const valid = flag === 1 && Number.isInteger(distance) && distance >= 0;\n    if (valid) validCount++;\n    let band = \"invalid\";\n    if (valid) {\n        if (distance < 500) band = \"near\";\n        else if (distance < 1000) band = \"mid\";\n        else if (distance < 2000) band = \"far\";\n        else band = \"distant\";\n    }\n    zones.push({ zone, value: valid ? distance : \"—\", band });\n}\nmsg.payload = { zones, validCount };\nreturn msg;",
+    "outputs": 1,
+    "x": 375,
+    "y": 240,
+    "wires": [
+      [
+        "765335630000000a"
+      ]
+    ]
+  },
+  {
+    "id": "765335630000000a",
+    "type": "ui_template",
+    "z": "7653356300000001",
+    "group": "7653356300000003",
+    "name": "VL53L5CX 8×8",
+    "order": 3,
+    "width": "12",
+    "height": "10",
+    "format": "<style>\n.vl53-grid-view { width:100%; box-sizing:border-box; padding:4px 6px; color:inherit; }\n.vl53-grid-view .cells { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; }\n.vl53-grid-view .cell { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:38px; padding:3px 0; border-radius:4px; color:#fff; }\n.vl53-grid-view small { font:10px/1.1 sans-serif; opacity:.84; }\n.vl53-grid-view strong { font:600 clamp(11px,2vw,18px)/1.3 sans-serif; font-variant-numeric:tabular-nums; }\n.vl53-grid-view .near { background:#992e25; }\n.vl53-grid-view .mid { background:#855300; }\n.vl53-grid-view .far { background:#126761; }\n.vl53-grid-view .distant { background:#254d81; }\n.vl53-grid-view .invalid { background:#515963; }\n.vl53-grid-view .legend { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }\n.vl53-grid-view .legend span { color:white; border-radius:3px; padding:2px 5px; font-size:12px; }\n</style>\n<div class=\"vl53-grid-view\">\n  <div ng-if=\"!msg.payload.zones\">測定データ待ち</div>\n  <div ng-if=\"msg.payload.zones\">\n    <div>距離 (mm) · 有効 {{msg.payload.validCount}} / 64</div>\n    <div class=\"legend\" aria-label=\"距離の色分け（mm）\">\n      <span class=\"near\">&lt; 500</span><span class=\"mid\">500–999</span><span class=\"far\">1000–1999</span><span class=\"distant\">≥ 2000</span><span class=\"invalid\">無効</span>\n    </div>\n    <div class=\"cells\" aria-label=\"8行8列の測距ゾーン\">\n      <div class=\"cell\" ng-repeat=\"cell in msg.payload.zones track by cell.zone\" ng-class=\"cell.band\">\n        <small>Z{{cell.zone}}</small><strong>{{cell.value}}</strong>\n      </div>\n    </div>\n  </div>\n</div>",
+    "templateScope": "local",
+    "x": 605,
+    "y": 240,
+    "wires": [
+      []
+    ]
+  }
+]

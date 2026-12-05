@@ -75,6 +75,10 @@ uint8_t ld19_dma_rx[LD19_DMA_SIZE] __NON_CACHEABLE __attribute__((aligned(32)));
 static ld19_scan_t ld19_scans[3];
 static ld19_scan_t *ld19_latest_scan = &ld19_scans[2];
 static osMutexId_t ld19_scan_mutex;
+
+static vl53l5cx_msg_t vl53l5cx_latest_zone;
+static bool vl53l5cx_frame_received;
+static osMutexId_t vl53l5cx_zone_mutex;
 /* USER CODE END Variables */
 /* Definitions for debugTask */
 osThreadId_t debugTaskHandle;
@@ -158,6 +162,9 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_MUTEX */
   ld19_scan_mutex = osMutexNew(NULL);
   if (ld19_scan_mutex == NULL)
+    Error_Handler();
+  vl53l5cx_zone_mutex = osMutexNew(NULL);
+  if (vl53l5cx_zone_mutex == NULL)
     Error_Handler();
   /* USER CODE END RTOS_MUTEX */
 
@@ -363,9 +370,6 @@ void StartMclTask(void *argument)
 void StartVl53l5Task(void *argument)
 {
   /* USER CODE BEGIN vl53l5Task */
-  uint8_t ToF_zone = 64;
-  int16_t distance_mm[ToF_zone];
-
   uint8_t ToF_status = TOF_App_Init();
   if (ToF_status != VL53L5CX_STATUS_OK)
   {
@@ -386,12 +390,24 @@ void StartVl53l5Task(void *argument)
     if (new_frame != 0U)
     {
       const VL53L5CX_ResultsData *results = TOF_App_GetResults();
-      for (uint32_t zone = 0U; zone < ToF_zone; ++zone)
+      vl53l5cx_msg_t frame;
+      for (uint32_t zone = 0U; zone < VL53L5CX_RESOLUTION_8X8; ++zone)
       {
         uint32_t target = zone * VL53L5CX_NB_TARGET_PER_ZONE;
-        // uint8_t target_status = results->target_status[target];
-        distance_mm[zone] = results->distance_mm[target];
+        uint8_t target_status = results->target_status[target];
+        frame.distance_mm[zone] = results->distance_mm[target];
+        frame.valid[zone] = (results->nb_target_detected[zone] > 0U) &&
+                            ((target_status == 5U) || (target_status == 9U)) &&
+                            (frame.distance_mm[zone] >= 0);
       }
+
+      if (osMutexAcquire(vl53l5cx_zone_mutex, osWaitForever) != osOK)
+        Error_Handler();
+
+      vl53l5cx_latest_zone = frame;
+      vl53l5cx_frame_received = true;
+
+      osMutexRelease(vl53l5cx_zone_mutex);
     }
   }
   /* USER CODE END vl53l5Task */
@@ -468,6 +484,19 @@ static HAL_StatusTypeDef ld19_start_rx(void)
   if (status == HAL_OK)
     __HAL_UART_ENABLE(&huart8);
   return status;
+}
+
+bool vl53l5cx_copy_latest_zone(vl53l5cx_msg_t *zone)
+{
+  if (zone == NULL || vl53l5cx_zone_mutex == NULL ||
+      osMutexAcquire(vl53l5cx_zone_mutex, osWaitForever) != osOK)
+    return false;
+
+  bool received = vl53l5cx_frame_received;
+  if (received)
+    *zone = vl53l5cx_latest_zone;
+  osMutexRelease(vl53l5cx_zone_mutex);
+  return received;
 }
 
 int _write(int file, char *ptr, int len)

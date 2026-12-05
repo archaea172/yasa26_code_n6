@@ -33,11 +33,16 @@ extern "C" {
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "ld19.h"
+#include "vl53l5cx_api.h"
 #include <stdbool.h>
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
+typedef struct {
+  int16_t distance_mm[VL53L5CX_RESOLUTION_8X8];
+  uint8_t valid[VL53L5CX_RESOLUTION_8X8];
+} vl53l5cx_msg_t;
 
 /* USER CODE END ET */
 
@@ -74,6 +79,8 @@ extern osMessageQueueId_t poseQueueHandle;
 /* USER CODE BEGIN FunctionPrototypes */
 /* タスクから直近の1回転分をコピーする。初回のスキャンが完成するまではfalse。 */
 bool ld19_copy_latest_scan(ld19_scan_t *scan);
+/* タスクから最新の8×8測距フレームをコピーする。初回受信前はfalse。 */
+bool vl53l5cx_copy_latest_zone(vl53l5cx_msg_t *zone);
 /* USER CODE END FunctionPrototypes */
 
 void StartDebugTask(void *argument);
