@@ -9,8 +9,8 @@
 
 #define DRIVE_RIGHT_FULL_OUTPUT_RPM 59.0f
 #define DRIVE_LEFT_FULL_OUTPUT_RPM 59.0f
-#define DRIVE_RIGHT_FORWARD_SIGN 1.0f
-#define DRIVE_LEFT_FORWARD_SIGN (-1.0f)
+#define DRIVE_RIGHT_FORWARD_SIGN (-1.0f)
+#define DRIVE_LEFT_FORWARD_SIGN 1.0f
 
 typedef struct {
     float right_percent;
