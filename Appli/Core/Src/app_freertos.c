@@ -22,6 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "arm_math.h"
 #include "cmsis_os2.h"
 #include "main.h"
 #include "portmacrocommon.h"
@@ -36,6 +37,7 @@
 #include "dynamixel.h"
 #include "robot_drive.h"
 #include "mcl_n6.h"
+#include "queue.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -79,6 +81,8 @@ static osMutexId_t ld19_scan_mutex;
 static vl53l5cx_msg_t vl53l5cx_latest_zone;
 static bool vl53l5cx_frame_received;
 static osMutexId_t vl53l5cx_zone_mutex;
+
+static QueueHandle_t odom_velocity_queue;
 /* USER CODE END Variables */
 /* Definitions for debugTask */
 osThreadId_t debugTaskHandle;
@@ -178,14 +182,16 @@ void MX_FREERTOS_Init(void) {
   /* creation of debugQueue */
   debugQueueHandle = osMessageQueueNew (16, sizeof(debug_message_t), &debugQueue_attributes);
   /* creation of robotVelQueue */
-  robotVelQueueHandle = osMessageQueueNew (16, sizeof(robot_vel_t), &robotVelQueue_attributes);
+  robotVelQueueHandle = osMessageQueueNew (1, sizeof(robot_vel_t), &robotVelQueue_attributes);
   /* creation of odomQueue */
   odomQueueHandle = osMessageQueueNew (1, sizeof(Pose2D_t), &odomQueue_attributes);
   /* creation of poseQueue */
   poseQueueHandle = osMessageQueueNew (1, sizeof(Pose2D_t), &poseQueue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  /* add queues, ... */
+  odom_velocity_queue = xQueueCreate(1, sizeof(robot_vel_t));
+  if (odom_velocity_queue == NULL)
+    Error_Handler();
   /* USER CODE END RTOS_QUEUES */
   /* creation of debugTask */
   debugTaskHandle = osThreadNew(StartDebugTask, NULL, &debugTask_attributes);
@@ -432,6 +438,7 @@ void StartDynamixelTask(void *argument)
       continue;
 
     drive_send(request.vel_parallel, request.omega);
+    xQueueOverwrite(odom_velocity_queue, &request);
   }
   /* USER CODE END dynamixelTask */
 }
@@ -446,10 +453,36 @@ void StartDynamixelTask(void *argument)
 void startOdomTask(void *argument)
 {
   /* USER CODE BEGIN odomTask */
+  robot_vel_t vel;
+  Pose2D_t pose;
+  if (xQueuePeek(odom_velocity_queue, &vel, portMAX_DELAY) != pdPASS ||
+      osMessageQueueGet(poseQueueHandle, &pose, NULL, osWaitForever) != osOK)
+    Error_Handler();
+
+  float32_t heading = pose.theta;
+  TickType_t previous_tick = xTaskGetTickCount();
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    xQueuePeek(odom_velocity_queue, &vel, 0);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    TickType_t now = xTaskGetTickCount();
+    float32_t dt = (float32_t)(now - previous_tick) / configTICK_RATE_HZ;
+    previous_tick = now;
+
+    float32_t distance = vel.vel_parallel * dt;
+    float32_t turn = vel.omega * dt;
+    float32_t mid_heading = heading + 0.5f * turn;
+    Pose2D_t delta = {0};
+    osMessageQueueGet(odomQueueHandle, &delta, NULL, 0);
+    delta.x += distance * arm_cos_f32(mid_heading);
+    delta.y += distance * arm_sin_f32(mid_heading);
+    delta.theta += turn;
+    osMessageQueuePut(odomQueueHandle, &delta, 0U, osWaitForever);
+
+    heading += turn;
+    if (osMessageQueueGet(poseQueueHandle, &pose, NULL, 0) == osOK)
+      heading = pose.theta;
   }
   /* USER CODE END odomTask */
 }
