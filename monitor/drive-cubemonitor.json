@@ -1,0 +1,142 @@
+[
+  {
+    "id": "6472697600000001",
+    "type": "tab",
+    "label": "Drive commands",
+    "disabled": false,
+    "info": "実機で動作中の Appli と同じビルドのアドレスを使用してください。ビルドを変更した場合は Drive variables の vel_parallel と omega を対応する ELF から選び直します。Drive Probe Out で対象の ST-LINK を選んで Deploy し、ダッシュボードの「取得開始」を押します。パネルで変数を選び、値を入力して WRITE を押します。並進速度は m/s、角速度は rad/s です。終了時は両方に 0 を書き込んでから取得を終了してください。"
+  },
+  {
+    "id": "6472697600000002",
+    "type": "ui_tab",
+    "name": "走行指令",
+    "icon": "dashboard",
+    "order": 3
+  },
+  {
+    "id": "6472697600000003",
+    "type": "ui_group",
+    "name": "vel_parallel (m/s) ・ omega (rad/s)",
+    "tab": "6472697600000002",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "6472697600000004",
+    "type": "ui_button",
+    "z": "6472697600000001",
+    "name": "",
+    "group": "6472697600000003",
+    "order": 1,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "取得開始",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "start",
+    "topicType": "str",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "6472697600000006"
+      ]
+    ]
+  },
+  {
+    "id": "6472697600000005",
+    "type": "ui_button",
+    "z": "6472697600000001",
+    "name": "",
+    "group": "6472697600000003",
+    "order": 2,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "取得終了",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "stop",
+    "topicType": "str",
+    "x": 130,
+    "y": 160,
+    "wires": [
+      [
+        "6472697600000006"
+      ]
+    ]
+  },
+  {
+    "id": "6472697600000006",
+    "type": "variables",
+    "z": "6472697600000001",
+    "groupname": "Drive variables",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "vel_parallel",
+        "address": "0x340910f0",
+        "type": "9"
+      },
+      {
+        "name": "omega",
+        "address": "0x340910ec",
+        "type": "9"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "5",
+    "triggerstartmode": "manual",
+    "lastImportedTime": -1,
+    "openStatus": false,
+    "x": 340,
+    "y": 100,
+    "wires": [
+      [
+        "6472697600000007",
+        "6472697600000008"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "6472697600000008",
+    "type": "ui_write",
+    "z": "6472697600000001",
+    "group": "6472697600000003",
+    "name": "速度指令を書き込む",
+    "order": 3,
+    "width": 6,
+    "height": 7,
+    "x": 560,
+    "y": 180,
+    "wires": [
+      [
+        "6472697600000007"
+      ]
+    ]
+  },
+  {
+    "id": "6472697600000007",
+    "type": "acquisition out",
+    "z": "6472697600000001",
+    "name": "Drive Probe Out",
+    "probeconfig": "",
+    "x": 790,
+    "y": 100,
+    "wires": []
+  }
+]
