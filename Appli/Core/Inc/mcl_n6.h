@@ -48,6 +48,8 @@ typedef struct
 } mcl_param_t;
 
 HAL_StatusTypeDef mcl_init(particles_t *particles);
+/* Ranges are in metres, scan angles are counterclockwise radians from forward.
+ * odom is the map-frame displacement (metres, metres, radians) since the last update. */
 Pose2D_t mcl_process(
     const float32_t *ranges, const float32_t *angles, const uint32_t scan_count,
     particles_t *particles,

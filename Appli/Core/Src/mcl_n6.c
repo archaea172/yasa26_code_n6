@@ -155,9 +155,9 @@ static void update_particles(particles_t *particles, const Pose2D_t odom,
         radom_normal(0.0, sigma_trans, rng_r1, rng_r2, noise_trans);
         radom_normal(0.0, sigma_theta, rng_r3, rng_r4, noise_theta);
 
-        particles->x[i] = particles->x[i] + cos_t * noise_trans[0] - sin_t *noise_trans[1];
-        particles->y[i] = particles->y[i] + sin_t * noise_trans[0] + cos_t *noise_trans[1];
-        particles->theta[i] = particles->theta[i] + noise_theta[0];
+        particles->x[i] += odom.x + cos_t * noise_trans[0] - sin_t * noise_trans[1];
+        particles->y[i] += odom.y + sin_t * noise_trans[0] + cos_t * noise_trans[1];
+        particles->theta[i] += odom.theta + noise_theta[0];
     }
 
     update_particles_weight(particles, point_cloud, scan_count);

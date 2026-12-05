@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "arm_math.h"
+#include "arm_math_types.h"
 #include "cmsis_os2.h"
 #include "main.h"
 #include "portmacrocommon.h"
@@ -334,34 +335,35 @@ void StartMclTask(void *argument)
   
   static ld19_scan_t scan;
   static particles_t particles;
-  mcl_init(&particles);
+  if (mcl_init(&particles) != HAL_OK)
+    Error_Handler();
   /* Infinite loop */
   for(;;)
   {
     if (ld19_copy_latest_scan(&scan))
     {
       uint32_t start = HAL_GetTick();
+      Pose2D_t odom = {0};
+      osMessageQueueGet(odomQueueHandle, &odom, NULL, 0U);
 
       static float32_t ranges[1024] = {0};
       static float32_t angles[1024] = {0};
       for (int i = 0; i < scan.count; ++i)
       {
-        ranges[i] = scan.points[i].distance_mm;
-        angles[i] = scan.points[i].angle_deg;
+        ranges[i] = scan.points[i].distance_mm * 0.001f;
+        /* Mounted upside down: LD19 angles increase counterclockwise in the
+           robot frame, starting at the left (+Y) axis. */
+        angles[i] = (90.0f + scan.points[i].angle_deg) * (PI / 180.0f);
       }
 
-      Pose2D_t odom = {
-        .x = 0,
-        .y = 0,
-        .theta = 0
-      };
-      mcl_process(ranges, angles, scan.count, &particles, odom);
+      Pose2D_t pose = mcl_process(ranges, angles, scan.count, &particles, odom);
+      xQueueOverwrite((QueueHandle_t)poseQueueHandle, &pose);
 
       uint32_t end = HAL_GetTick();
 
       printf("process time: %ld\r\n", end - start);
     }
-    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(500));
+    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(100));
   }
   /* USER CODE END mclTask */
 }
