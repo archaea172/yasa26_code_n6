@@ -19,7 +19,7 @@ const mcl_param_t parameters = {
     .distance_sigma = 0.03,
     .odom_noise_initial_linear = 0.1,
     .odom_noise_initial_theta = 0.3,
-    .scan_skip = 5,
+    .scan_skip = 10,
 };
 
 static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1, uint32_t rng_value_u2, float32_t *return_value)

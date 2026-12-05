@@ -325,21 +325,30 @@ void StartMclTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    uint32_t start = HAL_GetTick();
+    if (ld19_copy_latest_scan(&scan))
+    {
+      uint32_t start = HAL_GetTick();
 
-    static float32_t ranges[1024] = {0};
-    static float32_t angles[1024] = {0};
-    Pose2D_t odom = {
-      .x = 0.5,
-      .y = 0.2,
-      .theta = 0
-    };
-    mcl_process(ranges, angles, 450, &particles, odom);
+      static float32_t ranges[1024] = {0};
+      static float32_t angles[1024] = {0};
+      for (int i = 0; i < scan.count; ++i)
+      {
+        ranges[i] = scan.points[i].distance_mm;
+        angles[i] = scan.points[i].angle_deg;
+      }
 
-    uint32_t end = HAL_GetTick();
+      Pose2D_t odom = {
+        .x = 0,
+        .y = 0,
+        .theta = 0
+      };
+      mcl_process(ranges, angles, scan.count, &particles, odom);
 
-    printf("process time: %ld\r\n", end - start);
-    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(100));
+      uint32_t end = HAL_GetTick();
+
+      printf("process time: %ld\r\n", end - start);
+    }
+    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(500));
   }
   /* USER CODE END mclTask */
 }
@@ -383,7 +392,6 @@ void StartVl53l5Task(void *argument)
         // uint8_t target_status = results->target_status[target];
         distance_mm[zone] = results->distance_mm[target];
       }
-      printf("distance: %d\r\n", distance_mm[32]);
     }
   }
   /* USER CODE END vl53l5Task */
