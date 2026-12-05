@@ -70,6 +70,7 @@ extern osThreadId_t mclTaskHandle;
 extern osThreadId_t vl53l5TaskHandle;
 extern osThreadId_t dynamixelTaskHandle;
 extern osThreadId_t odomTaskHandle;
+extern osThreadId_t pathFollowTaskHandle;
 extern osMessageQueueId_t debugQueueHandle;
 extern osMessageQueueId_t robotVelQueueHandle;
 extern osMessageQueueId_t odomQueueHandle;
@@ -89,6 +90,7 @@ void StartMclTask(void *argument);
 void StartVl53l5Task(void *argument);
 void StartDynamixelTask(void *argument);
 void startOdomTask(void *argument);
+void pathFollowTask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 

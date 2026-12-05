@@ -84,6 +84,9 @@ static bool vl53l5cx_frame_received;
 static osMutexId_t vl53l5cx_zone_mutex;
 
 static QueueHandle_t odom_velocity_queue;
+
+volatile float32_t vel_parallel = 0;
+volatile float32_t omega = 0;
 /* USER CODE END Variables */
 /* Definitions for debugTask */
 osThreadId_t debugTaskHandle;
@@ -124,6 +127,13 @@ const osThreadAttr_t dynamixelTask_attributes = {
 osThreadId_t odomTaskHandle;
 const osThreadAttr_t odomTask_attributes = {
   .name = "odomTask",
+  .priority = (osPriority_t) osPriorityLow,
+  .stack_size = 128 * 4
+};
+/* Definitions for pathFollowTask */
+osThreadId_t pathFollowTaskHandle;
+const osThreadAttr_t pathFollowTask_attributes = {
+  .name = "pathFollowTask",
   .priority = (osPriority_t) osPriorityLow,
   .stack_size = 128 * 4
 };
@@ -211,6 +221,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of odomTask */
   odomTaskHandle = osThreadNew(startOdomTask, NULL, &odomTask_attributes);
+
+  /* creation of pathFollowTask */
+  pathFollowTaskHandle = osThreadNew(pathFollowTask, NULL, &pathFollowTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -487,6 +500,31 @@ void startOdomTask(void *argument)
       heading = pose.theta;
   }
   /* USER CODE END odomTask */
+}
+
+/* USER CODE BEGIN Header_pathFollowTask */
+/**
+* @brief Function implementing the pathFollowTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_pathFollowTask */
+void pathFollowTask(void *argument)
+{
+  /* USER CODE BEGIN pathFollowTask */
+  robot_vel_t request_vel;
+  TickType_t lastWakeTime = xTaskGetTickCount();
+  /* Infinite loop */
+  for(;;)
+  {
+    request_vel.vel_parallel = vel_parallel;
+    request_vel.omega = omega;
+    if (osOK != osMessageQueuePut(robotVelQueueHandle, &request_vel, 0U, osWaitForever))
+      continue;
+    
+    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(10));
+  }
+  /* USER CODE END pathFollowTask */
 }
 
 /* Private application code --------------------------------------------------*/

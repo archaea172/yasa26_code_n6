@@ -1226,3 +1226,4 @@ rtos.0.tasks.2=allocationType,Dynamic;bufferName,NULL;codeGen,Default;controlBlo
 rtos.0.tasks.3=allocationType,Dynamic;bufferName,NULL;codeGen,Default;controlBlockName,NULL;entry,StartVl53l5Task;name,vl53l5Task;parameter,NULL;priority,osPriorityLow;stackSize,4096
 rtos.0.tasks.4=allocationType,Dynamic;bufferName,NULL;codeGen,Default;controlBlockName,NULL;entry,StartDynamixelTask;name,dynamixelTask;parameter,NULL;priority,osPriorityLow;stackSize,128
 rtos.0.tasks.5=allocationType,Dynamic;bufferName,NULL;codeGen,Default;controlBlockName,NULL;entry,startOdomTask;name,odomTask;parameter,NULL;priority,osPriorityLow;stackSize,128
+rtos.0.tasks.6=allocationType,Dynamic;bufferName,NULL;codeGen,Default;controlBlockName,NULL;entry,pathFollowTask;name,pathFollowTask;parameter,NULL;priority,osPriorityLow;stackSize,128
