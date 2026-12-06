@@ -89,6 +89,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     "${CMAKE_SOURCE_DIR}/Core/Src/dynamixel.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/robot_drive.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/mcl_n6.c"
+    "${CMAKE_SOURCE_DIR}/Core/Src/pure_pursuit.c"
 )
 
 # Link directories setup
