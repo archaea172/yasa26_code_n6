@@ -4,7 +4,7 @@
 #include "arm_math.h"
 #include "main.h"
 
-#define PARTICLE_NUM 200
+#define PARTICLE_NUM 150
 
 typedef struct
 {

@@ -3,6 +3,7 @@
 #include "stm32n6xx_hal_def.h"
 #include "mcl_map.h"
 #include "stm32n6xx_hal_rng.h"
+#include "cmsis_os2.h"
 
 #include <math.h>
 
@@ -21,6 +22,26 @@ const mcl_param_t parameters = {
     .odom_noise_initial_theta = 0.3,
     .scan_skip = 10,
 };
+
+static HAL_StatusTypeDef mcl_read_random(uint32_t *value)
+{
+    for (;;)
+    {
+        HAL_StatusTypeDef status = HAL_RNG_GenerateRandomNumber(&hrng, value);
+        if (status != HAL_ERROR ||
+            (hrng.ErrorCode != HAL_RNG_ERROR_SEED && hrng.ErrorCode != HAL_RNG_ERROR_RECOVERSEED))
+            return status;
+
+        /* Only the MCL task uses the RNG. Reinitialize the HAL lock as well. */
+        do
+        {
+            osDelay(1U);
+            __HAL_RCC_RNG_FORCE_RESET();
+            __HAL_RCC_RNG_RELEASE_RESET();
+            __HAL_RNG_RESET_HANDLE_STATE(&hrng);
+        } while (HAL_RNG_Init(&hrng) != HAL_OK);
+    }
+}
 
 static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1, uint32_t rng_value_u2, float32_t *return_value)
 {
@@ -142,10 +163,10 @@ static void update_particles(particles_t *particles, const Pose2D_t odom,
         const float32_t sin_t = arm_sin_f32(particles->theta[i]);
 
 
-        if ((HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r1))
-            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r2))
-            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r3))
-            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r4))
+        if ((HAL_OK != mcl_read_random(&rng_r1))
+            || (HAL_OK != mcl_read_random(&rng_r2))
+            || (HAL_OK != mcl_read_random(&rng_r3))
+            || (HAL_OK != mcl_read_random(&rng_r4))
         )
             Error_Handler();
 
@@ -167,7 +188,7 @@ static void resample_particles(particles_t *particles)
 {
     static Pose2D_t next_pose[PARTICLE_NUM];
     uint32_t r_u32;
-    if (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &r_u32))
+    if (HAL_OK != mcl_read_random(&r_u32))
         Error_Handler();
 
     const double offset = (r_u32 >> 8) / 16777216.0;
@@ -207,10 +228,10 @@ HAL_StatusTypeDef mcl_init(particles_t *particles)
     uint32_t rng_r1, rng_r2, rng_r3, rng_r4;
     for (int i = 0; i < PARTICLE_NUM; ++i)
     {
-        if ((HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r1))
-            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r2))
-            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r3))
-            || (HAL_OK != HAL_RNG_GenerateRandomNumber(&hrng, &rng_r4))
+        if ((HAL_OK != mcl_read_random(&rng_r1))
+            || (HAL_OK != mcl_read_random(&rng_r2))
+            || (HAL_OK != mcl_read_random(&rng_r3))
+            || (HAL_OK != mcl_read_random(&rng_r4))
         )
             return HAL_ERROR;
         
