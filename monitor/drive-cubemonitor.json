@@ -4,7 +4,7 @@
     "type": "tab",
     "label": "Drive commands",
     "disabled": false,
-    "info": "実機で動作中の Appli と同じビルドのアドレスを使用してください。ビルドを変更した場合は Drive variables の vel_parallel と omega を対応する ELF から選び直します。Drive Probe Out で対象の ST-LINK を選んで Deploy し、ダッシュボードの「取得開始」を押します。パネルで変数を選び、値を入力して WRITE を押します。並進速度は m/s、角速度は rad/s です。終了時は両方に 0 を書き込んでから取得を終了してください。"
+    "info": "実機で動作中の Appli と同じビルドのアドレスを使用してください。ビルドを変更した場合は Drive variables の vel_parallel と omega を対応する ELF から選び直します。Drive Probe Out で対象の ST-LINK を選んで Deploy し、ダッシュボードの「取得開始」を押します。パネルで変数を選び、値を入力して WRITE を押します。並進速度は m/s、角速度は rad/s です。「走行停止」を押すと両方に 0 を書き込みます。終了時は走行停止を確認してから「取得終了」を押してください。"
   },
   {
     "id": "6472697600000002",
@@ -78,6 +78,29 @@
     ]
   },
   {
+    "id": "6472697600000009",
+    "type": "ui_button",
+    "z": "6472697600000001",
+    "name": "",
+    "group": "6472697600000003",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "label": "走行停止",
+    "tooltip": "vel_parallel と omega に 0 を書き込む",
+    "color": "#ffffff",
+    "bgcolor": "#b42318",
+    "icon": "stop",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "drive-stop",
+    "topicType": "str",
+    "x": 130,
+    "y": 220,
+    "wires": [["6472697600000006"]]
+  },
+  {
     "id": "6472697600000006",
     "type": "variables",
     "z": "6472697600000001",
@@ -106,10 +129,24 @@
     "y": 100,
     "wires": [
       [
-        "6472697600000007",
-        "6472697600000008"
+        "647269760000000a"
       ],
       []
+    ]
+  },
+  {
+    "id": "647269760000000a",
+    "type": "function",
+    "z": "6472697600000001",
+    "name": "走行停止指令",
+    "func": "if (msg.topic !== \"drive-stop\") {\n    return [msg, null];\n}\n\nconst { variablelist, accesspoint } = msg.payload;\nconst commands = [\"vel_parallel\", \"omega\"].map(name =>\n    variablelist.find(variable => variable.name === name && Number(variable.type) === 9)\n);\nif (commands.some(variable => !variable)) {\n    node.error(\"Drive variables で vel_parallel と omega の両方を float に設定してください。\", msg);\n    return null;\n}\n\nmsg.topic = \"write\";\nmsg.payload = {\n    accesspoint,\n    variablelist: commands.map(variable => ({ ...variable, value: \"0\" }))\n};\nreturn [null, msg];",
+    "outputs": 2,
+    "outputLabels": ["取得操作", "停止書き込み"],
+    "x": 535,
+    "y": 100,
+    "wires": [
+      ["6472697600000007", "6472697600000008"],
+      ["6472697600000007"]
     ]
   },
   {
@@ -118,7 +155,7 @@
     "z": "6472697600000001",
     "group": "6472697600000003",
     "name": "速度指令を書き込む",
-    "order": 3,
+    "order": 4,
     "width": 6,
     "height": 7,
     "x": 560,
