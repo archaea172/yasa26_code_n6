@@ -87,6 +87,8 @@ static QueueHandle_t odom_velocity_queue;
 
 volatile float32_t vel_parallel = 0;
 volatile float32_t omega = 0;
+
+volatile Pose2D_t pose_monitor = {0};
 /* USER CODE END Variables */
 /* Definitions for debugTask */
 osThreadId_t debugTaskHandle;
@@ -371,6 +373,7 @@ void StartMclTask(void *argument)
 
       Pose2D_t pose = mcl_process(ranges, angles, scan.count, &particles, odom);
       xQueueOverwrite((QueueHandle_t)poseQueueHandle, &pose);
+      pose_monitor = pose;
 
       uint32_t end = HAL_GetTick();
 
