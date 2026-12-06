@@ -1,0 +1,232 @@
+[
+  {
+    "id": "6d636c7000000001",
+    "type": "tab",
+    "label": "MCL parameters",
+    "info": "実機に書き込んだ Appli とアドレスが一致することを確認し、MCL Probe In と Out に同じ ST-LINK を設定します。「取得開始」後、変更する行に新しい値を入力して「書込」を押し、実機値で確認します。変更は RAM 上にあり、再起動で初期値に戻ります。"
+  },
+  {
+    "id": "6d636c7000000002",
+    "type": "ui_tab",
+    "name": "MCL調整",
+    "icon": "tune",
+    "order": 5
+  },
+  {
+    "id": "6d636c7000000003",
+    "type": "ui_group",
+    "name": "MCLパラメータ",
+    "tab": "6d636c7000000002",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "6d636c7000000004",
+    "type": "ui_button",
+    "z": "6d636c7000000001",
+    "group": "6d636c7000000003",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "label": "取得開始",
+    "topic": "start",
+    "topicType": "str",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 125,
+    "y": 80,
+    "wires": [
+      [
+        "6d636c7000000006"
+      ]
+    ]
+  },
+  {
+    "id": "6d636c7000000005",
+    "type": "ui_button",
+    "z": "6d636c7000000001",
+    "group": "6d636c7000000003",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "label": "取得終了",
+    "topic": "stop",
+    "topicType": "str",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 125,
+    "y": 140,
+    "wires": [
+      [
+        "6d636c7000000006"
+      ]
+    ]
+  },
+  {
+    "id": "6d636c7000000006",
+    "type": "variables",
+    "z": "6d636c7000000001",
+    "groupname": "MCL parameters",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "parameters.initial_pose.x",
+        "address": "0x34080010",
+        "type": "9"
+      },
+      {
+        "name": "parameters.initial_pose.y",
+        "address": "0x34080014",
+        "type": "9"
+      },
+      {
+        "name": "parameters.initial_pose.theta",
+        "address": "0x34080018",
+        "type": "9"
+      },
+      {
+        "name": "parameters.particle_num",
+        "address": "0x3408001c",
+        "type": "3"
+      },
+      {
+        "name": "parameters.odom_noise_tt",
+        "address": "0x34080020",
+        "type": "9"
+      },
+      {
+        "name": "parameters.odom_noise_rt",
+        "address": "0x34080024",
+        "type": "9"
+      },
+      {
+        "name": "parameters.odom_noise_tr",
+        "address": "0x34080028",
+        "type": "9"
+      },
+      {
+        "name": "parameters.odom_noise_rr",
+        "address": "0x3408002c",
+        "type": "9"
+      },
+      {
+        "name": "parameters.distance_sigma",
+        "address": "0x34080030",
+        "type": "9"
+      },
+      {
+        "name": "parameters.map_match",
+        "address": "0x34080034",
+        "type": "9"
+      },
+      {
+        "name": "parameters.rand_match",
+        "address": "0x34080038",
+        "type": "9"
+      },
+      {
+        "name": "parameters.odom_noise_initial_linear",
+        "address": "0x3408003c",
+        "type": "9"
+      },
+      {
+        "name": "parameters.odom_noise_initial_theta",
+        "address": "0x34080040",
+        "type": "9"
+      },
+      {
+        "name": "parameters.scan_skip",
+        "address": "0x34080044",
+        "type": "5"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "2",
+    "triggerstartmode": "manual",
+    "lastImportedTime": -1,
+    "openStatus": false,
+    "x": 350,
+    "y": 100,
+    "wires": [
+      [
+        "6d636c7000000009"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "6d636c7000000007",
+    "type": "acquisition out",
+    "z": "6d636c7000000001",
+    "name": "MCL Probe Out",
+    "probeconfig": "",
+    "x": 815,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "6d636c7000000008",
+    "type": "acquisition in",
+    "z": "6d636c7000000001",
+    "name": "MCL Probe In",
+    "probeconfig": "",
+    "x": 345,
+    "y": 205,
+    "wires": [
+      [
+        "6d636c7000000009"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "6d636c7000000009",
+    "type": "function",
+    "z": "6d636c7000000001",
+    "name": "パラメータの読取と書込",
+    "func": "const group = \"MCL parameters\";\nif (msg.topic === \"start\" || msg.topic === \"stop\") {\n    const starting = msg.topic === \"start\";\n    context.set(\"config\", starting ? msg.payload : null);\n    context.set(\"received\", false);\n    return [msg.payload?.groupname === group ? msg : null, {payload: {status: starting ? \"実機値を取得中\" : \"取得終了\"}}];\n}\nconst config = context.get(\"config\");\nif (!config) return null;\n\nif (msg.topic === \"set-parameter\") {\n    if (!context.get(\"received\")) return null;\n    const {name, value} = msg.payload;\n    const entry = config.variablelist.find(v => v.name === name);\n    if (!entry || typeof value !== \"number\" || !Number.isFinite(Math.fround(value))) return null;\n    const type = Number(entry.type);\n    if (type !== 9 && (!Number.isInteger(value) || value < 0 || value > (type === 3 ? 65535 : 4294967295))) return null;\n    if ((name.includes(\".odom_noise_\") && value < 0) || (name === \"parameters.scan_skip\" && value < 1)) return null;\n    return [{topic: \"write\", payload: {accesspoint: config.accesspoint, variablelist: [{...entry, value: String(value)}]}}, null];\n}\n\nconst frame = msg.payload;\nif (frame?.groupname !== group || !Array.isArray(frame.data) || frame.data.length !== config.variablelist.length) return null;\nconst samples = frame.data.map(channel => channel?.[channel.length - 1]?.y);\nif (!samples.every(value => typeof value === \"number\")) return null;\ncontext.set(\"received\", true);\nconst rows = config.variablelist.map((entry, index) => ({\n    name: entry.name, field: entry.name.replace(/^parameters\\./, \"\"), value: samples[index]\n}));\nreturn [null, {payload: {rows}}];",
+    "outputs": 2,
+    "outputLabels": [
+      "ST-LINK",
+      "実機値"
+    ],
+    "x": 590,
+    "y": 145,
+    "wires": [
+      [
+        "6d636c7000000007"
+      ],
+      [
+        "6d636c7000000010"
+      ]
+    ]
+  },
+  {
+    "id": "6d636c7000000010",
+    "type": "ui_template",
+    "z": "6d636c7000000001",
+    "group": "6d636c7000000003",
+    "order": 3,
+    "name": "MCLパラメータ編集",
+    "width": "12",
+    "height": "15",
+    "templateScope": "local",
+    "format": "<style>\n.mcl-params {overflow:auto; padding:0 4px;}\n.mcl-params table {width:100%; border-collapse:collapse; font-size:14px;}\n.mcl-params td,.mcl-params th {text-align:left; padding:5px 4px; border-bottom:1px solid #9995;}\n.mcl-params td small {display:block; opacity:.8;}\n.mcl-params input {width:6em; max-width:100%; box-sizing:border-box;}\n.mcl-params form {display:flex; gap:4px;}\n</style>\n<div class=\"mcl-params\">\n  <p ng-if=\"!msg.payload.rows\">{{msg.payload.status || '取得開始を押してください'}}</p>\n  <table ng-if=\"msg.payload.rows\">\n    <thead><tr><th>項目</th><th>反映</th><th>実機値</th><th>新しい値</th></tr></thead>\n    <tbody><tr ng-repeat=\"r in msg.payload.rows track by r.name\">\n      <td>{{meta[r.field].label}} {{meta[r.field].unit}}<small>{{r.field}}</small></td>\n      <td>{{meta[r.field].usage}}</td><td>{{r.value}}</td>\n      <td><form name=\"edit\" novalidate ng-submit=\"edit.$valid && submit(r)\">\n        <input type=\"number\" ng-model=\"draft[r.field]\" aria-label=\"{{r.field}}\" ng-attr-min=\"{{meta[r.field].min}}\" ng-attr-max=\"{{meta[r.field].max}}\" ng-attr-step=\"{{meta[r.field].step}}\" required>\n        <button type=\"submit\" ng-disabled=\"edit.$invalid\">書込</button>\n      </form></td>\n    </tr></tbody>\n  </table>\n</div>\n<script>\n(function(scope) {\n    scope.meta = {\n  \"initial_pose.x\": {\n    \"label\": \"初期 x\",\n    \"unit\": \"m\",\n    \"usage\": \"未使用\",\n    \"step\": \"any\"\n  },\n  \"initial_pose.y\": {\n    \"label\": \"初期 y\",\n    \"unit\": \"m\",\n    \"usage\": \"未使用\",\n    \"step\": \"any\"\n  },\n  \"initial_pose.theta\": {\n    \"label\": \"初期 θ\",\n    \"unit\": \"rad\",\n    \"usage\": \"未使用\",\n    \"step\": \"any\"\n  },\n  \"particle_num\": {\n    \"label\": \"粒子数\",\n    \"unit\": \"\",\n    \"usage\": \"未使用\",\n    \"min\": 0,\n    \"max\": 65535,\n    \"step\": \"1\"\n  },\n  \"odom_noise_tt\": {\n    \"label\": \"並進 → 並進\",\n    \"unit\": \"\",\n    \"usage\": \"実行中\",\n    \"min\": 0,\n    \"step\": \"any\"\n  },\n  \"odom_noise_rt\": {\n    \"label\": \"回転 → 並進\",\n    \"unit\": \"\",\n    \"usage\": \"実行中\",\n    \"min\": 0,\n    \"step\": \"any\"\n  },\n  \"odom_noise_tr\": {\n    \"label\": \"並進 → 回転\",\n    \"unit\": \"\",\n    \"usage\": \"実行中\",\n    \"min\": 0,\n    \"step\": \"any\"\n  },\n  \"odom_noise_rr\": {\n    \"label\": \"回転 → 回転\",\n    \"unit\": \"\",\n    \"usage\": \"実行中\",\n    \"min\": 0,\n    \"step\": \"any\"\n  },\n  \"distance_sigma\": {\n    \"label\": \"距離の標準偏差\",\n    \"unit\": \"m\",\n    \"usage\": \"未使用\",\n    \"step\": \"any\"\n  },\n  \"map_match\": {\n    \"label\": \"地図一致の重み\",\n    \"unit\": \"\",\n    \"usage\": \"未使用\",\n    \"step\": \"any\"\n  },\n  \"rand_match\": {\n    \"label\": \"ランダム成分の重み\",\n    \"unit\": \"\",\n    \"usage\": \"未使用\",\n    \"step\": \"any\"\n  },\n  \"odom_noise_initial_linear\": {\n    \"label\": \"初期位置の標準偏差\",\n    \"unit\": \"m\",\n    \"usage\": \"初期化時\",\n    \"min\": 0,\n    \"step\": \"any\"\n  },\n  \"odom_noise_initial_theta\": {\n    \"label\": \"初期角度の標準偏差\",\n    \"unit\": \"rad\",\n    \"usage\": \"初期化時\",\n    \"min\": 0,\n    \"step\": \"any\"\n  },\n  \"scan_skip\": {\n    \"label\": \"スキャンの間引き幅\",\n    \"unit\": \"点\",\n    \"usage\": \"実行中\",\n    \"min\": 1,\n    \"max\": 4294967295,\n    \"step\": \"1\"\n  }\n};\n    scope.draft = {};\n    scope.submit = function(row) {\n        scope.send({topic: \"set-parameter\", payload: {name: row.name, value: scope.draft[row.field]}});\n    };\n})(scope);\n</script>",
+    "fwdInMessages": false,
+    "storeOutMessages": false,
+    "resendOnRefresh": false,
+    "x": 810,
+    "y": 210,
+    "wires": [
+      [
+        "6d636c7000000009"
+      ]
+    ]
+  }
+]

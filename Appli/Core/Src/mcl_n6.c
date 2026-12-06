@@ -9,7 +9,8 @@
 
 extern RNG_HandleTypeDef hrng;
 
-const mcl_param_t parameters = {
+/* STM32CubeMonitor updates these RAM values through the debug probe. */
+static volatile mcl_param_t parameters = {
     .initial_pose.x = 0.25,
     .initial_pose.y = 0.25,
     .initial_pose.theta = 0,
@@ -61,7 +62,8 @@ static void radom_normal(float32_t mean, float32_t sigma, uint32_t rng_value_u1,
 static uint32_t convert_range2point(const float32_t *ranges, const float32_t *angles,
                                     uint32_t scan_count, point_cloud_t *point_cloud)
 {
-    const uint32_t stride = parameters.scan_skip > 0U ? parameters.scan_skip : 1U;
+    const uint32_t scan_skip = parameters.scan_skip;
+    const uint32_t stride = scan_skip > 0U ? scan_skip : 1U;
     const uint32_t point_capacity = sizeof(point_cloud->x) / sizeof(point_cloud->x[0]);
     const uint32_t sampled_count = scan_count > 0U ? 1U + (scan_count - 1U) / stride : 0U;
     const uint32_t point_count = sampled_count < point_capacity ? sampled_count : point_capacity;

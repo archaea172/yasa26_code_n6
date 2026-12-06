@@ -110,12 +110,12 @@
     "variablelist": [
       {
         "name": "vel_parallel",
-        "address": "0x340910f0",
+        "address": "0x3409113c",
         "type": "9"
       },
       {
         "name": "omega",
-        "address": "0x340910ec",
+        "address": "0x34091138",
         "type": "9"
       }
     ],

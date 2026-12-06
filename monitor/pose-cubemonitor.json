@@ -1,0 +1,169 @@
+[
+  {
+    "id": "706f736500000001",
+    "type": "tab",
+    "label": "MCL Pose",
+    "info": "Pose Probe In と Pose Probe Out で同じ ST-LINK を選択。実機の Appli と同じ ELF の pose_monitor.x、.y、.theta をこの順に MCL pose に設定します。地図は inrof_field.pgm。左下原点、右が +x、上が +y、1画素 0.01 m。"
+  },
+  {
+    "id": "706f736500000002",
+    "type": "ui_tab",
+    "name": "自己位置",
+    "icon": "navigation",
+    "order": 4
+  },
+  {
+    "id": "706f736500000003",
+    "type": "ui_group",
+    "name": "推定位置と向き",
+    "tab": "706f736500000002",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "706f736500000004",
+    "type": "ui_button",
+    "z": "706f736500000001",
+    "group": "706f736500000003",
+    "order": 1,
+    "width": 3,
+    "height": 1,
+    "label": "取得開始",
+    "topic": "start",
+    "topicType": "str",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 130,
+    "y": 80,
+    "wires": [
+      [
+        "706f736500000006",
+        "706f736500000009"
+      ]
+    ]
+  },
+  {
+    "id": "706f736500000005",
+    "type": "ui_button",
+    "z": "706f736500000001",
+    "group": "706f736500000003",
+    "order": 2,
+    "width": 3,
+    "height": 1,
+    "label": "取得終了",
+    "topic": "stop",
+    "topicType": "str",
+    "payload": "",
+    "payloadType": "str",
+    "passthru": false,
+    "x": 130,
+    "y": 140,
+    "wires": [
+      [
+        "706f736500000006",
+        "706f736500000009"
+      ]
+    ]
+  },
+  {
+    "id": "706f736500000006",
+    "type": "variables",
+    "z": "706f736500000001",
+    "groupname": "MCL pose",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "pose_monitor.x",
+        "address": "0x3409112c",
+        "type": "9"
+      },
+      {
+        "name": "pose_monitor.y",
+        "address": "0x34091130",
+        "type": "9"
+      },
+      {
+        "name": "pose_monitor.theta",
+        "address": "0x34091134",
+        "type": "9"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "10",
+    "triggerstartmode": "manual",
+    "openStatus": false,
+    "lastImportedTime": -1,
+    "x": 350,
+    "y": 80,
+    "wires": [
+      [
+        "706f736500000007"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "706f736500000007",
+    "type": "acquisition out",
+    "z": "706f736500000001",
+    "name": "Pose Probe Out",
+    "probeconfig": "",
+    "x": 580,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "706f736500000008",
+    "type": "acquisition in",
+    "z": "706f736500000001",
+    "name": "Pose Probe In",
+    "probeconfig": "",
+    "x": 135,
+    "y": 240,
+    "wires": [
+      [
+        "706f736500000009"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "706f736500000009",
+    "type": "function",
+    "z": "706f736500000001",
+    "name": "姿勢を地図座標に変換",
+    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    return { payload: { status: msg.topic === \"start\" ? \"姿勢データ待ち\" : \"取得終了\" } };\n}\n\nconst frame = msg.payload;\nif (frame?.groupname !== \"MCL pose\" || !Array.isArray(frame.data)) return null;\nconst channels = frame.data;\nconst count = channels[0]?.length;\nif (channels.length !== 3 || !count ||\n    !channels.every(channel => Array.isArray(channel) && channel.length === count)) return null;\n\nconst [x, y, theta] = channels.map(channel => channel[count - 1]?.y);\nif (![x, y, theta].every(Number.isFinite)) return { payload: { status: \"姿勢データ無効\" } };\n\n// inrof_field: 181 × 231 cells, 0.01 m/cell, origin (0, 0), yaw 0.\nconst u = x * 100;\nconst v = 231 - y * 100;\nconst degrees = theta * 180 / Math.PI;\nconst inside = x >= 0 && x < 1.81 && y >= 0 && y < 2.31;\nreturn { payload: {\n    x, y, degrees, inside,\n    transform: \"translate(\" + u + \" \" + v + \") rotate(\" + (-degrees) + \")\",\n    status: inside ? \"\" : \"地図の範囲外\"\n} };",
+    "outputs": 1,
+    "x": 370,
+    "y": 220,
+    "wires": [
+      [
+        "706f736500000010"
+      ]
+    ]
+  },
+  {
+    "id": "706f736500000010",
+    "type": "ui_template",
+    "z": "706f736500000001",
+    "group": "706f736500000003",
+    "name": "フィールド上の自己位置",
+    "order": 3,
+    "width": "6",
+    "height": "9",
+    "format": "<style>\n.pose-field {width:100%; max-width:300px; margin:0 auto;}\n.pose-field-map {position:relative; width:100%; overflow:hidden;}\n.pose-field-map img {display:block; width:100%; height:auto; image-rendering:pixelated;}\n.pose-field-map svg {position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}\n.pose-field-output {margin:.4em 0; text-align:center; font-variant-numeric:tabular-nums;}\n</style>\n<div class=\"pose-field\">\n  <div class=\"pose-field-map\">\n    <img alt=\"競技フィールドの地図\" width=\"181\" height=\"231\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAADnCAAAAAB9fkiJAAABQElEQVR4nO3bsW3DQAAEQfXfG2txC84dHCARWuKN2fx5Ez/J1+vMfs6Luou6i7qLuutINHUYdRd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXddepd6rUVdRd1F3UXdRd99RPfS5zU32NqP/uUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe/dQ9a3T1O/sUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe5eaeu9SU+/dQ+9UqannLjX13qWm3rvU1HuXmnrvUlPvXWrqvUtNvXepqfcuNfXepabeu9Sh+t7pp/79/96zvxd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXdRd116nqE9nUXdRd1F3UXdRdn6j3W8ao99XrjW4TNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTX1f1e/39Pm6/oFnXVOKRbey9kAAAAASUVORK5CYII=\">\n    <svg viewBox=\"0 0 181 231\" aria-label=\"推定位置と向き\">\n      <g ng-if=\"msg.payload.inside\" ng-attr-transform=\"{{msg.payload.transform}}\">\n        <path d=\"M 14,0 L -4,-5 L -1,0 L -4,5 Z\" fill=\"#ec3426\" stroke=\"white\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"1.6\" fill=\"#202020\" stroke=\"white\" stroke-width=\".6\"/>\n      </g>\n    </svg>\n  </div>\n  <div class=\"pose-field-output\" ng-if=\"msg.payload.degrees != null\">x {{msg.payload.x | number:3}} m · y {{msg.payload.y | number:3}} m · θ {{msg.payload.degrees | number:1}}°</div>\n  <div class=\"pose-field-output\" ng-if=\"!msg || msg.payload.status\">{{msg.payload.status || '姿勢データ待ち'}}</div>\n</div>",
+    "templateScope": "local",
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "x": 625,
+    "y": 220,
+    "wires": [
+      []
+    ]
+  }
+]
