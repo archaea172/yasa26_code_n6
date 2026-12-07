@@ -66,13 +66,18 @@ static uint32_t convert_range2point(const float32_t *ranges, const float32_t *an
     const uint32_t stride = scan_skip > 0U ? scan_skip : 1U;
     const uint32_t point_capacity = sizeof(point_cloud->x) / sizeof(point_cloud->x[0]);
     const uint32_t sampled_count = scan_count > 0U ? 1U + (scan_count - 1U) / stride : 0U;
-    const uint32_t point_count = sampled_count < point_capacity ? sampled_count : point_capacity;
+    uint32_t point_count = 0U;
 
-    for (uint32_t i = 0; i < point_count; ++i)
+    for (uint32_t i = 0; i < sampled_count && point_count < point_capacity; ++i)
     {
         const uint32_t scan_index = i * stride;
-        point_cloud->x[i] = ranges[scan_index] * arm_cos_f32(angles[scan_index]);
-        point_cloud->y[i] = ranges[scan_index] * arm_sin_f32(angles[scan_index]);
+        const float32_t range = ranges[scan_index];
+        if (!isfinite(range) || range <= 0.0f)
+            continue;
+
+        point_cloud->x[point_count] = range * arm_cos_f32(angles[scan_index]);
+        point_cloud->y[point_count] = range * arm_sin_f32(angles[scan_index]);
+        ++point_count;
     }
 
     return point_count;
@@ -99,10 +104,17 @@ static void update_particles_weight(particles_t *particles, const point_cloud_t 
 {
     const float32_t map_cos = arm_cos_f32(MCL_MAP_ORIGIN_YAW_RAD);
     const float32_t map_sin = arm_sin_f32(MCL_MAP_ORIGIN_YAW_RAD);
-    float32_t max_log_likelihood = -INFINITY;
+    float32_t max_log_weight = -INFINITY;
 
     for (int i = 0; i < PARTICLE_NUM; ++i)
     {
+        const float32_t prior_weight = particles->weight[i];
+        if (prior_weight == 0.0f)
+        {
+            particles->weight[i] = -INFINITY;
+            continue;
+        }
+
         const float32_t dx = particles->x[i] - MCL_MAP_ORIGIN_X_M;
         const float32_t dy = particles->y[i] - MCL_MAP_ORIGIN_Y_M;
         const float32_t map_x = map_cos * dx + map_sin * dy;
@@ -121,17 +133,18 @@ static void update_particles_weight(particles_t *particles, const point_cloud_t 
             log_likelihood += calc_log_likelihood(x, y);
         }
 
-        particles->weight[i] = log_likelihood;
-        if (log_likelihood > max_log_likelihood)
+        const float32_t log_weight = logf(prior_weight) + log_likelihood;
+        particles->weight[i] = log_weight;
+        if (log_weight > max_log_weight)
         {
-            max_log_likelihood = log_likelihood;
+            max_log_weight = log_weight;
         }
     }
 
     float32_t weight_sum = 0.0f;
     for (int i = 0; i < PARTICLE_NUM; ++i)
     {
-        particles->weight[i] = expf(particles->weight[i] - max_log_likelihood);
+        particles->weight[i] = expf(particles->weight[i] - max_log_weight);
         weight_sum += particles->weight[i];
     }
     const float32_t inv_weight_sum = 1.0f / weight_sum;
@@ -141,8 +154,7 @@ static void update_particles_weight(particles_t *particles, const point_cloud_t 
     }
 }
 
-static void update_particles(particles_t *particles, const Pose2D_t odom,
-                             const point_cloud_t *point_cloud, uint32_t scan_count)
+static void predict_particles(particles_t *particles, const Pose2D_t odom)
 {
     // update pose
     const float32_t d_trans2 = odom.x * odom.x + odom.y * odom.y;
@@ -182,8 +194,6 @@ static void update_particles(particles_t *particles, const Pose2D_t odom,
         particles->y[i] += odom.y + sin_t * noise_trans[0] + cos_t * noise_trans[1];
         particles->theta[i] += odom.theta + noise_theta[0];
     }
-
-    update_particles_weight(particles, point_cloud, scan_count);
 }
 
 static void resample_particles(particles_t *particles)
@@ -258,7 +268,9 @@ Pose2D_t mcl_process(
 {
     static point_cloud_t point_cloud;
     const uint32_t point_count = convert_range2point(ranges, angles, scan_count, &point_cloud);
-    update_particles(particles, odom, &point_cloud, point_count);
+    predict_particles(particles, odom);
+    if (point_count > 0U)
+        update_particles_weight(particles, &point_cloud, point_count);
 
     Pose2D_t new_pose;
     new_pose.x = 0.0;
@@ -277,6 +289,8 @@ Pose2D_t mcl_process(
     }
 
     arm_atan2_f32(sin_sum, cos_sum, &new_pose.theta);
+    if (point_count == 0U)
+        return new_pose;
     
     float32_t sum_w2 = 0.0;
     for (int i = 0; i < PARTICLE_NUM; ++i)
