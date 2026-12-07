@@ -241,9 +241,9 @@ HAL_StatusTypeDef mcl_init(particles_t *particles)
         float32_t noise2[2];
         radom_normal(0, parameters.odom_noise_initial_linear, rng_r1, rng_r2, noise1);
         radom_normal(0, parameters.odom_noise_initial_theta, rng_r3, rng_r4, noise2);
-        particles->x[i] += noise1[0];
-        particles->y[i] += noise1[1];
-        particles->theta[i] += noise2[0];
+        particles->x[i]     = parameters.initial_pose.x     + noise1[0];
+        particles->y[i]     = parameters.initial_pose.y     + noise1[1];
+        particles->theta[i] = parameters.initial_pose.theta + noise2[0];
         particles->weight[i] = w0;
     }
 
