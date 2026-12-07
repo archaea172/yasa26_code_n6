@@ -84,6 +84,7 @@ static bool vl53l5cx_frame_received;
 static osMutexId_t vl53l5cx_zone_mutex;
 
 static QueueHandle_t odom_velocity_queue;
+static const Pose2D_t zero_odom = {0};
 
 volatile float32_t vel_parallel = 0;
 volatile float32_t omega = 0;
@@ -202,6 +203,9 @@ void MX_FREERTOS_Init(void) {
   poseQueueHandle = osMessageQueueNew (1, sizeof(Pose2D_t), &poseQueue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
+  /* Taking the single entry gives a task exclusive access to the interval delta. */
+  if (osMessageQueuePut(odomQueueHandle, &zero_odom, 0U, 0U) != osOK)
+    Error_Handler();
   odom_velocity_queue = xQueueCreate(1, sizeof(robot_vel_t));
   if (odom_velocity_queue == NULL)
     Error_Handler();
@@ -358,8 +362,10 @@ void StartMclTask(void *argument)
     if (ld19_copy_latest_scan(&scan))
     {
       uint32_t start = HAL_GetTick();
-      Pose2D_t odom = {0};
-      osMessageQueueGet(odomQueueHandle, &odom, NULL, 0U);
+      Pose2D_t odom;
+      if (osMessageQueueGet(odomQueueHandle, &odom, NULL, osWaitForever) != osOK ||
+          osMessageQueuePut(odomQueueHandle, &zero_odom, 0U, 0U) != osOK)
+        Error_Handler();
 
       static float32_t ranges[1024] = {0};
       static float32_t angles[1024] = {0};
@@ -477,7 +483,6 @@ void startOdomTask(void *argument)
       osMessageQueueGet(poseQueueHandle, &pose, NULL, osWaitForever) != osOK)
     Error_Handler();
 
-  float32_t heading = pose.theta;
   TickType_t previous_tick = xTaskGetTickCount();
   /* Infinite loop */
   for(;;)
@@ -490,17 +495,15 @@ void startOdomTask(void *argument)
 
     float32_t distance = vel.vel_parallel * dt;
     float32_t turn = vel.omega * dt;
-    float32_t mid_heading = heading + 0.5f * turn;
-    Pose2D_t delta = {0};
-    osMessageQueueGet(odomQueueHandle, &delta, NULL, 0);
+    Pose2D_t delta;
+    if (osMessageQueueGet(odomQueueHandle, &delta, NULL, osWaitForever) != osOK)
+      Error_Handler();
+    float32_t mid_heading = delta.theta + 0.5f * turn;
     delta.x += distance * arm_cos_f32(mid_heading);
     delta.y += distance * arm_sin_f32(mid_heading);
     delta.theta += turn;
-    osMessageQueuePut(odomQueueHandle, &delta, 0U, osWaitForever);
-
-    heading += turn;
-    if (osMessageQueueGet(poseQueueHandle, &pose, NULL, 0) == osOK)
-      heading = pose.theta;
+    if (osMessageQueuePut(odomQueueHandle, &delta, 0U, 0U) != osOK)
+      Error_Handler();
   }
   /* USER CODE END odomTask */
 }
