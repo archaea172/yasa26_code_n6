@@ -1,4 +1,5 @@
 #include "mcl_n6.h"
+#include "dsp/fast_math_functions.h"
 #include "main.h"
 #include "stm32n6xx_hal_def.h"
 #include "mcl_map.h"
@@ -13,7 +14,7 @@ extern RNG_HandleTypeDef hrng;
 static volatile mcl_param_t parameters = {
     .initial_pose.x = 0.25,
     .initial_pose.y = 0.25,
-    .initial_pose.theta = 0,
+    .initial_pose.theta = PI / 2,
     .odom_noise_tt = 0.2,
     .odom_noise_rt = 0.2,
     .odom_noise_tr = 0.4,
