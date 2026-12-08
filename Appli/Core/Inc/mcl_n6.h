@@ -49,7 +49,8 @@ typedef struct
 
 HAL_StatusTypeDef mcl_init(particles_t *particles);
 /* Ranges are in metres, scan angles are counterclockwise radians from forward.
- * odom is the displacement in the robot frame at the start of the interval:
+ * The estimated position is the LiDAR origin. odom is its displacement
+ * expressed in the robot axes at the start of the interval:
  * x forward (m), y left (m), theta counterclockwise (rad). */
 Pose2D_t mcl_process(
     const float32_t *ranges, const float32_t *angles, const uint32_t scan_count,

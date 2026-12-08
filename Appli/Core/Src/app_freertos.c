@@ -367,17 +367,23 @@ void StartMclTask(void *argument)
           osMessageQueuePut(odomQueueHandle, &zero_odom, 0U, 0U) != osOK)
         Error_Handler();
 
-      static float32_t ranges[1024] = {0};
-      static float32_t angles[1024] = {0};
-      for (int i = 0; i < scan.count; ++i)
+      static float32_t ranges[LD19_MAX_POINTS];
+      static float32_t angles[LD19_MAX_POINTS];
+      uint32_t rear_count = 0U;
+      for (size_t i = 0; i < scan.count; ++i)
       {
-        ranges[i] = scan.points[i].distance_mm * 0.001f;
         /* Mounted upside down: LD19 angles increase counterclockwise in the
-           robot frame, starting at the left (+Y) axis. */
-        angles[i] = (90.0f + scan.points[i].angle_deg) * (PI / 180.0f);
+           robot frame from the left (+Y) axis. [0, 180) covers the rear. */
+        const float angle_deg = scan.points[i].angle_deg;
+        if (angle_deg >= 180.0f)
+          continue;
+
+        ranges[rear_count] = scan.points[i].distance_mm * 0.001f;
+        angles[rear_count] = (90.0f + angle_deg) * (PI / 180.0f);
+        ++rear_count;
       }
 
-      Pose2D_t pose = mcl_process(ranges, angles, scan.count, &particles, odom);
+      Pose2D_t pose = mcl_process(ranges, angles, rear_count, &particles, odom);
       xQueueOverwrite((QueueHandle_t)poseQueueHandle, &pose);
       pose_monitor = pose;
 
@@ -477,6 +483,9 @@ void StartDynamixelTask(void *argument)
 void startOdomTask(void *argument)
 {
   /* USER CODE BEGIN odomTask */
+  /* LiDAR position from the wheel midpoint, with +X forward and +Y left. */
+  const float32_t lidar_x_m = -0.071503f;
+  const float32_t lidar_y_m = 0.02800f;
   robot_vel_t vel;
   Pose2D_t pose;
   if (xQueuePeek(odom_velocity_queue, &vel, portMAX_DELAY) != pdPASS ||
@@ -498,9 +507,16 @@ void startOdomTask(void *argument)
     Pose2D_t delta;
     if (osMessageQueueGet(odomQueueHandle, &delta, NULL, osWaitForever) != osOK)
       Error_Handler();
-    float32_t mid_heading = delta.theta + 0.5f * turn;
-    delta.x += distance * arm_cos_f32(mid_heading);
-    delta.y += distance * arm_sin_f32(mid_heading);
+    const float32_t half_turn = 0.5f * turn;
+    const float32_t mid_heading = delta.theta + half_turn;
+    const float32_t cos_mid = arm_cos_f32(mid_heading);
+    const float32_t sin_mid = arm_sin_f32(mid_heading);
+    /* Rotating the mounting offset adds a chord in the mid-heading frame. */
+    const float32_t chord_factor = 2.0f * arm_sin_f32(half_turn);
+    const float32_t dx = distance - chord_factor * lidar_y_m;
+    const float32_t dy = chord_factor * lidar_x_m;
+    delta.x += cos_mid * dx - sin_mid * dy;
+    delta.y += sin_mid * dx + cos_mid * dy;
     delta.theta += turn;
     if (osMessageQueuePut(odomQueueHandle, &delta, 0U, 0U) != osOK)
       Error_Handler();
