@@ -1,0 +1,965 @@
+[
+  {
+    "id": "64726d6170000001",
+    "type": "tab",
+    "label": "走行モニター",
+    "disabled": false,
+    "info": "Probe In と Probe Out に同じ ST-LINK を設定し、3つの variables のアドレスを実機の Appli ELF に合わせて Deploy します。取得開始後、地図の矢印は推定姿勢、青い点は LD19 の最新スキャンです。速度を選んで WRITE で指示し、走行停止で両速度をゼロにします。取得終了は表示の停止です。"
+  },
+  {
+    "id": "64726d6170000002",
+    "type": "ui_tab",
+    "name": "走行モニター",
+    "icon": "dashboard",
+    "order": 6
+  },
+  {
+    "id": "64726d6170000003",
+    "type": "ui_group",
+    "name": "フィールド地図",
+    "tab": "64726d6170000002",
+    "order": 1,
+    "disp": true,
+    "width": "8",
+    "collapse": false
+  },
+  {
+    "id": "64726d6170000004",
+    "type": "ui_group",
+    "name": "vel_parallel (m/s) ・ omega (rad/s)",
+    "tab": "64726d6170000002",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "64726d6170000005",
+    "type": "ui_button",
+    "z": "64726d6170000001",
+    "name": "",
+    "group": "64726d6170000003",
+    "order": 1,
+    "width": 4,
+    "height": 1,
+    "passthru": false,
+    "label": "取得開始",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "start",
+    "topicType": "str",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "64726d617000000f",
+        "64726d6170000008",
+        "64726d6170000009",
+        "64726d617000000a"
+      ]
+    ]
+  },
+  {
+    "id": "64726d6170000006",
+    "type": "ui_button",
+    "z": "64726d6170000001",
+    "name": "",
+    "group": "64726d6170000003",
+    "order": 2,
+    "width": 4,
+    "height": 1,
+    "passthru": false,
+    "label": "取得終了",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "stop",
+    "topicType": "str",
+    "x": 130,
+    "y": 160,
+    "wires": [
+      [
+        "64726d617000000f",
+        "64726d6170000008",
+        "64726d6170000009",
+        "64726d617000000a"
+      ]
+    ]
+  },
+  {
+    "id": "64726d6170000007",
+    "type": "ui_button",
+    "z": "64726d6170000001",
+    "name": "",
+    "group": "64726d6170000004",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "label": "走行停止",
+    "tooltip": "vel_parallel と omega に 0 を書き込む",
+    "color": "#ffffff",
+    "bgcolor": "#b42318",
+    "icon": "stop",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "drive-stop",
+    "topicType": "str",
+    "x": 130,
+    "y": 320,
+    "wires": [
+      [
+        "64726d617000000a"
+      ]
+    ]
+  },
+  {
+    "id": "64726d6170000008",
+    "type": "variables",
+    "z": "64726d6170000001",
+    "groupname": "走行モニター 姿勢",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "pose_monitor.x",
+        "address": "0x3409112c",
+        "type": "9"
+      },
+      {
+        "name": "pose_monitor.y",
+        "address": "0x34091130",
+        "type": "9"
+      },
+      {
+        "name": "pose_monitor.theta",
+        "address": "0x34091134",
+        "type": "9"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "10",
+    "triggerstartmode": "manual",
+    "openStatus": false,
+    "lastImportedTime": -1,
+    "x": 390,
+    "y": 140,
+    "wires": [
+      [
+        "64726d617000000d"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "64726d6170000009",
+    "type": "variables",
+    "z": "64726d6170000001",
+    "groupname": "走行モニター LD19",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "count",
+        "address": "0x3408d0fc",
+        "type": "5"
+      },
+      {
+        "name": "mm0",
+        "address": "0x3408b0fc",
+        "type": "3"
+      },
+      {
+        "name": "deg0",
+        "address": "0x3408b100",
+        "type": "9"
+      },
+      {
+        "name": "mm16",
+        "address": "0x3408b17c",
+        "type": "3"
+      },
+      {
+        "name": "deg16",
+        "address": "0x3408b180",
+        "type": "9"
+      },
+      {
+        "name": "mm32",
+        "address": "0x3408b1fc",
+        "type": "3"
+      },
+      {
+        "name": "deg32",
+        "address": "0x3408b200",
+        "type": "9"
+      },
+      {
+        "name": "mm48",
+        "address": "0x3408b27c",
+        "type": "3"
+      },
+      {
+        "name": "deg48",
+        "address": "0x3408b280",
+        "type": "9"
+      },
+      {
+        "name": "mm64",
+        "address": "0x3408b2fc",
+        "type": "3"
+      },
+      {
+        "name": "deg64",
+        "address": "0x3408b300",
+        "type": "9"
+      },
+      {
+        "name": "mm80",
+        "address": "0x3408b37c",
+        "type": "3"
+      },
+      {
+        "name": "deg80",
+        "address": "0x3408b380",
+        "type": "9"
+      },
+      {
+        "name": "mm96",
+        "address": "0x3408b3fc",
+        "type": "3"
+      },
+      {
+        "name": "deg96",
+        "address": "0x3408b400",
+        "type": "9"
+      },
+      {
+        "name": "mm112",
+        "address": "0x3408b47c",
+        "type": "3"
+      },
+      {
+        "name": "deg112",
+        "address": "0x3408b480",
+        "type": "9"
+      },
+      {
+        "name": "mm128",
+        "address": "0x3408b4fc",
+        "type": "3"
+      },
+      {
+        "name": "deg128",
+        "address": "0x3408b500",
+        "type": "9"
+      },
+      {
+        "name": "mm144",
+        "address": "0x3408b57c",
+        "type": "3"
+      },
+      {
+        "name": "deg144",
+        "address": "0x3408b580",
+        "type": "9"
+      },
+      {
+        "name": "mm160",
+        "address": "0x3408b5fc",
+        "type": "3"
+      },
+      {
+        "name": "deg160",
+        "address": "0x3408b600",
+        "type": "9"
+      },
+      {
+        "name": "mm176",
+        "address": "0x3408b67c",
+        "type": "3"
+      },
+      {
+        "name": "deg176",
+        "address": "0x3408b680",
+        "type": "9"
+      },
+      {
+        "name": "mm192",
+        "address": "0x3408b6fc",
+        "type": "3"
+      },
+      {
+        "name": "deg192",
+        "address": "0x3408b700",
+        "type": "9"
+      },
+      {
+        "name": "mm208",
+        "address": "0x3408b77c",
+        "type": "3"
+      },
+      {
+        "name": "deg208",
+        "address": "0x3408b780",
+        "type": "9"
+      },
+      {
+        "name": "mm224",
+        "address": "0x3408b7fc",
+        "type": "3"
+      },
+      {
+        "name": "deg224",
+        "address": "0x3408b800",
+        "type": "9"
+      },
+      {
+        "name": "mm240",
+        "address": "0x3408b87c",
+        "type": "3"
+      },
+      {
+        "name": "deg240",
+        "address": "0x3408b880",
+        "type": "9"
+      },
+      {
+        "name": "mm256",
+        "address": "0x3408b8fc",
+        "type": "3"
+      },
+      {
+        "name": "deg256",
+        "address": "0x3408b900",
+        "type": "9"
+      },
+      {
+        "name": "mm272",
+        "address": "0x3408b97c",
+        "type": "3"
+      },
+      {
+        "name": "deg272",
+        "address": "0x3408b980",
+        "type": "9"
+      },
+      {
+        "name": "mm288",
+        "address": "0x3408b9fc",
+        "type": "3"
+      },
+      {
+        "name": "deg288",
+        "address": "0x3408ba00",
+        "type": "9"
+      },
+      {
+        "name": "mm304",
+        "address": "0x3408ba7c",
+        "type": "3"
+      },
+      {
+        "name": "deg304",
+        "address": "0x3408ba80",
+        "type": "9"
+      },
+      {
+        "name": "mm320",
+        "address": "0x3408bafc",
+        "type": "3"
+      },
+      {
+        "name": "deg320",
+        "address": "0x3408bb00",
+        "type": "9"
+      },
+      {
+        "name": "mm336",
+        "address": "0x3408bb7c",
+        "type": "3"
+      },
+      {
+        "name": "deg336",
+        "address": "0x3408bb80",
+        "type": "9"
+      },
+      {
+        "name": "mm352",
+        "address": "0x3408bbfc",
+        "type": "3"
+      },
+      {
+        "name": "deg352",
+        "address": "0x3408bc00",
+        "type": "9"
+      },
+      {
+        "name": "mm368",
+        "address": "0x3408bc7c",
+        "type": "3"
+      },
+      {
+        "name": "deg368",
+        "address": "0x3408bc80",
+        "type": "9"
+      },
+      {
+        "name": "mm384",
+        "address": "0x3408bcfc",
+        "type": "3"
+      },
+      {
+        "name": "deg384",
+        "address": "0x3408bd00",
+        "type": "9"
+      },
+      {
+        "name": "mm400",
+        "address": "0x3408bd7c",
+        "type": "3"
+      },
+      {
+        "name": "deg400",
+        "address": "0x3408bd80",
+        "type": "9"
+      },
+      {
+        "name": "mm416",
+        "address": "0x3408bdfc",
+        "type": "3"
+      },
+      {
+        "name": "deg416",
+        "address": "0x3408be00",
+        "type": "9"
+      },
+      {
+        "name": "mm432",
+        "address": "0x3408be7c",
+        "type": "3"
+      },
+      {
+        "name": "deg432",
+        "address": "0x3408be80",
+        "type": "9"
+      },
+      {
+        "name": "mm448",
+        "address": "0x3408befc",
+        "type": "3"
+      },
+      {
+        "name": "deg448",
+        "address": "0x3408bf00",
+        "type": "9"
+      },
+      {
+        "name": "mm464",
+        "address": "0x3408bf7c",
+        "type": "3"
+      },
+      {
+        "name": "deg464",
+        "address": "0x3408bf80",
+        "type": "9"
+      },
+      {
+        "name": "mm480",
+        "address": "0x3408bffc",
+        "type": "3"
+      },
+      {
+        "name": "deg480",
+        "address": "0x3408c000",
+        "type": "9"
+      },
+      {
+        "name": "mm496",
+        "address": "0x3408c07c",
+        "type": "3"
+      },
+      {
+        "name": "deg496",
+        "address": "0x3408c080",
+        "type": "9"
+      },
+      {
+        "name": "mm512",
+        "address": "0x3408c0fc",
+        "type": "3"
+      },
+      {
+        "name": "deg512",
+        "address": "0x3408c100",
+        "type": "9"
+      },
+      {
+        "name": "mm528",
+        "address": "0x3408c17c",
+        "type": "3"
+      },
+      {
+        "name": "deg528",
+        "address": "0x3408c180",
+        "type": "9"
+      },
+      {
+        "name": "mm544",
+        "address": "0x3408c1fc",
+        "type": "3"
+      },
+      {
+        "name": "deg544",
+        "address": "0x3408c200",
+        "type": "9"
+      },
+      {
+        "name": "mm560",
+        "address": "0x3408c27c",
+        "type": "3"
+      },
+      {
+        "name": "deg560",
+        "address": "0x3408c280",
+        "type": "9"
+      },
+      {
+        "name": "mm576",
+        "address": "0x3408c2fc",
+        "type": "3"
+      },
+      {
+        "name": "deg576",
+        "address": "0x3408c300",
+        "type": "9"
+      },
+      {
+        "name": "mm592",
+        "address": "0x3408c37c",
+        "type": "3"
+      },
+      {
+        "name": "deg592",
+        "address": "0x3408c380",
+        "type": "9"
+      },
+      {
+        "name": "mm608",
+        "address": "0x3408c3fc",
+        "type": "3"
+      },
+      {
+        "name": "deg608",
+        "address": "0x3408c400",
+        "type": "9"
+      },
+      {
+        "name": "mm624",
+        "address": "0x3408c47c",
+        "type": "3"
+      },
+      {
+        "name": "deg624",
+        "address": "0x3408c480",
+        "type": "9"
+      },
+      {
+        "name": "mm640",
+        "address": "0x3408c4fc",
+        "type": "3"
+      },
+      {
+        "name": "deg640",
+        "address": "0x3408c500",
+        "type": "9"
+      },
+      {
+        "name": "mm656",
+        "address": "0x3408c57c",
+        "type": "3"
+      },
+      {
+        "name": "deg656",
+        "address": "0x3408c580",
+        "type": "9"
+      },
+      {
+        "name": "mm672",
+        "address": "0x3408c5fc",
+        "type": "3"
+      },
+      {
+        "name": "deg672",
+        "address": "0x3408c600",
+        "type": "9"
+      },
+      {
+        "name": "mm688",
+        "address": "0x3408c67c",
+        "type": "3"
+      },
+      {
+        "name": "deg688",
+        "address": "0x3408c680",
+        "type": "9"
+      },
+      {
+        "name": "mm704",
+        "address": "0x3408c6fc",
+        "type": "3"
+      },
+      {
+        "name": "deg704",
+        "address": "0x3408c700",
+        "type": "9"
+      },
+      {
+        "name": "mm720",
+        "address": "0x3408c77c",
+        "type": "3"
+      },
+      {
+        "name": "deg720",
+        "address": "0x3408c780",
+        "type": "9"
+      },
+      {
+        "name": "mm736",
+        "address": "0x3408c7fc",
+        "type": "3"
+      },
+      {
+        "name": "deg736",
+        "address": "0x3408c800",
+        "type": "9"
+      },
+      {
+        "name": "mm752",
+        "address": "0x3408c87c",
+        "type": "3"
+      },
+      {
+        "name": "deg752",
+        "address": "0x3408c880",
+        "type": "9"
+      },
+      {
+        "name": "mm768",
+        "address": "0x3408c8fc",
+        "type": "3"
+      },
+      {
+        "name": "deg768",
+        "address": "0x3408c900",
+        "type": "9"
+      },
+      {
+        "name": "mm784",
+        "address": "0x3408c97c",
+        "type": "3"
+      },
+      {
+        "name": "deg784",
+        "address": "0x3408c980",
+        "type": "9"
+      },
+      {
+        "name": "mm800",
+        "address": "0x3408c9fc",
+        "type": "3"
+      },
+      {
+        "name": "deg800",
+        "address": "0x3408ca00",
+        "type": "9"
+      },
+      {
+        "name": "mm816",
+        "address": "0x3408ca7c",
+        "type": "3"
+      },
+      {
+        "name": "deg816",
+        "address": "0x3408ca80",
+        "type": "9"
+      },
+      {
+        "name": "mm832",
+        "address": "0x3408cafc",
+        "type": "3"
+      },
+      {
+        "name": "deg832",
+        "address": "0x3408cb00",
+        "type": "9"
+      },
+      {
+        "name": "mm848",
+        "address": "0x3408cb7c",
+        "type": "3"
+      },
+      {
+        "name": "deg848",
+        "address": "0x3408cb80",
+        "type": "9"
+      },
+      {
+        "name": "mm864",
+        "address": "0x3408cbfc",
+        "type": "3"
+      },
+      {
+        "name": "deg864",
+        "address": "0x3408cc00",
+        "type": "9"
+      },
+      {
+        "name": "mm880",
+        "address": "0x3408cc7c",
+        "type": "3"
+      },
+      {
+        "name": "deg880",
+        "address": "0x3408cc80",
+        "type": "9"
+      },
+      {
+        "name": "mm896",
+        "address": "0x3408ccfc",
+        "type": "3"
+      },
+      {
+        "name": "deg896",
+        "address": "0x3408cd00",
+        "type": "9"
+      },
+      {
+        "name": "mm912",
+        "address": "0x3408cd7c",
+        "type": "3"
+      },
+      {
+        "name": "deg912",
+        "address": "0x3408cd80",
+        "type": "9"
+      },
+      {
+        "name": "mm928",
+        "address": "0x3408cdfc",
+        "type": "3"
+      },
+      {
+        "name": "deg928",
+        "address": "0x3408ce00",
+        "type": "9"
+      },
+      {
+        "name": "mm944",
+        "address": "0x3408ce7c",
+        "type": "3"
+      },
+      {
+        "name": "deg944",
+        "address": "0x3408ce80",
+        "type": "9"
+      },
+      {
+        "name": "mm960",
+        "address": "0x3408cefc",
+        "type": "3"
+      },
+      {
+        "name": "deg960",
+        "address": "0x3408cf00",
+        "type": "9"
+      },
+      {
+        "name": "mm976",
+        "address": "0x3408cf7c",
+        "type": "3"
+      },
+      {
+        "name": "deg976",
+        "address": "0x3408cf80",
+        "type": "9"
+      },
+      {
+        "name": "mm992",
+        "address": "0x3408cffc",
+        "type": "3"
+      },
+      {
+        "name": "deg992",
+        "address": "0x3408d000",
+        "type": "9"
+      },
+      {
+        "name": "mm1008",
+        "address": "0x3408d07c",
+        "type": "3"
+      },
+      {
+        "name": "deg1008",
+        "address": "0x3408d080",
+        "type": "9"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "2",
+    "triggerstartmode": "manual",
+    "openStatus": false,
+    "lastImportedTime": -1,
+    "x": 390,
+    "y": 200,
+    "wires": [
+      [
+        "64726d617000000d"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "64726d617000000a",
+    "type": "variables",
+    "z": "64726d6170000001",
+    "groupname": "走行モニター 速度",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "vel_parallel",
+        "address": "0x3409113c",
+        "type": "9"
+      },
+      {
+        "name": "omega",
+        "address": "0x34091138",
+        "type": "9"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "5",
+    "triggerstartmode": "manual",
+    "lastImportedTime": -1,
+    "openStatus": false,
+    "x": 390,
+    "y": 320,
+    "wires": [
+      [
+        "64726d617000000b"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "64726d617000000b",
+    "type": "function",
+    "z": "64726d6170000001",
+    "name": "走行停止指令",
+    "func": "if (msg.topic !== \"drive-stop\") {\n    return [msg, null];\n}\n\nconst { variablelist, accesspoint } = msg.payload;\nconst commands = [\"vel_parallel\", \"omega\"].map(name =>\n    variablelist.find(variable => variable.name === name && Number(variable.type) === 9)\n);\nif (commands.some(variable => !variable)) {\n    node.error(\"Drive variables で vel_parallel と omega の両方を float に設定してください。\", msg);\n    return null;\n}\n\nmsg.topic = \"write\";\nmsg.payload = {\n    accesspoint,\n    variablelist: commands.map(variable => ({ ...variable, value: \"0\" }))\n};\nreturn [null, msg];",
+    "outputs": 2,
+    "outputLabels": [
+      "取得操作",
+      "停止書き込み"
+    ],
+    "x": 610,
+    "y": 320,
+    "wires": [
+      [
+        "64726d617000000d",
+        "64726d617000000c"
+      ],
+      [
+        "64726d617000000d"
+      ]
+    ]
+  },
+  {
+    "id": "64726d617000000c",
+    "type": "ui_write",
+    "z": "64726d6170000001",
+    "group": "64726d6170000004",
+    "name": "速度指令を書き込む",
+    "order": 2,
+    "width": 6,
+    "height": 7,
+    "x": 830,
+    "y": 380,
+    "wires": [
+      [
+        "64726d617000000d"
+      ]
+    ]
+  },
+  {
+    "id": "64726d617000000d",
+    "type": "acquisition out",
+    "z": "64726d6170000001",
+    "name": "走行モニター Probe Out",
+    "probeconfig": "",
+    "x": 1080,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "64726d617000000e",
+    "type": "acquisition in",
+    "z": "64726d6170000001",
+    "name": "走行モニター Probe In",
+    "probeconfig": "",
+    "x": 140,
+    "y": 460,
+    "wires": [
+      [
+        "64726d617000000f"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "64726d617000000f",
+    "type": "function",
+    "z": "64726d6170000001",
+    "name": "姿勢とスキャンを地図に投影",
+    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    const active = msg.topic === \"start\";\n    const view = { active, points: [], status: active ? \"姿勢データ待ち\" : \"取得終了\" };\n    context.set(\"view\", view);\n    return { payload: view };\n}\n\nconst view = context.get(\"view\");\nconst frame = msg.payload;\nif (!view?.active || !Array.isArray(frame?.data)) return null;\nconst channels = frame.data;\nconst sample = channels[0]?.length - 1;\nif (!Number.isInteger(sample) || sample < 0) return null;\nconst value = i => channels[i]?.[sample]?.y;\n\nif (frame.groupname === \"走行モニター 姿勢\") {\n    if (channels.length !== 3) return null;\n    const [x, y, theta] = [value(0), value(1), value(2)];\n    if (![x, y, theta].every(Number.isFinite)) return null;\n    const degrees = theta * 180 / Math.PI;\n    const inside = x >= 0 && x < 1.81 && y >= 0 && y < 2.31;\n    Object.assign(view, { x, y, theta, degrees, inside,\n        transform: \"translate(\" + x * 100 + \" \" + (231 - y * 100) + \") rotate(\" + (-degrees) + \")\",\n        status: inside ? \"\" : \"地図の範囲外\" });\n} else if (frame.groupname === \"走行モニター LD19\") {\n    if (view.theta == null || channels.length !== 129) return null;\n    const count = value(0);\n    if (!Number.isInteger(count) || count < 0 || count > 1024) return null;\n    const points = [];\n    for (let i = 0; i < count; i += 16) {\n        const channel = 1 + 2 * (i / 16);\n        const distance = value(channel) * 0.001;\n        const angle = value(channel + 1);\n        if (!Number.isFinite(distance) || distance <= 0 ||\n            !Number.isFinite(angle) || angle < 0 || angle >= 360) continue;\n        // LD19 の 0° は機体の左。地図の SVG は左上原点、1 単位が 1 cm。\n        const bearing = view.theta + (90 + angle) * Math.PI / 180;\n        points.push({ u: 100 * (view.x + distance * Math.cos(bearing)),\n            v: 231 - 100 * (view.y + distance * Math.sin(bearing)) });\n    }\n    Object.assign(view, { count, points });\n} else {\n    return null;\n}\ncontext.set(\"view\", view);\nreturn { payload: view };",
+    "outputs": 1,
+    "x": 410,
+    "y": 460,
+    "wires": [
+      [
+        "64726d6170000010"
+      ]
+    ],
+    "initialize": "context.set(\"view\", null);"
+  },
+  {
+    "id": "64726d6170000010",
+    "type": "ui_template",
+    "z": "64726d6170000001",
+    "group": "64726d6170000003",
+    "name": "姿勢とLD19点群",
+    "order": 3,
+    "width": 8,
+    "height": 7,
+    "format": "<style>\n.drive-map-field {box-sizing:border-box; display:flex; flex-direction:column; width:100%; height:350px; max-height:100%; padding:4px;}\n.drive-map-field svg {display:block; width:100%; flex:1 1 0; min-height:0;}\n.drive-map-field image {image-rendering:pixelated;}\n.drive-map-field-output {flex:none; margin:2px 0 0; text-align:center; line-height:1.25; font-variant-numeric:tabular-nums;}\n</style>\n<div class=\"drive-map-field\">\n    <svg viewBox=\"0 0 181 231\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"フィールド地図・推定姿勢とLD19点群\">\n      <image width=\"181\" height=\"231\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAADnCAAAAAB9fkiJAAABQElEQVR4nO3bsW3DQAAEQfXfG2txC84dHCARWuKN2fx5Ez/J1+vMfs6Luou6i7qLuutINHUYdRd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXddepd6rUVdRd1F3UXdRd99RPfS5zU32NqP/uUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe/dQ9a3T1O/sUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe5eaeu9SU+/dQ+9UqannLjX13qWm3rvU1HuXmnrvUlPvXWrqvUtNvXepqfcuNfXepabeu9Sh+t7pp/79/96zvxd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXdRd116nqE9nUXdRd1F3UXdRdn6j3W8ao99XrjW4TNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTX1f1e/39Pm6/oFnXVOKRbey9kAAAAASUVORK5CYII=\" />\n      <circle ng-repeat=\"p in msg.payload.points track by $index\" ng-attr-cx=\"{{p.u}}\" ng-attr-cy=\"{{p.v}}\" r=\"1.15\" fill=\"#0079b8\" stroke=\"white\" stroke-width=\".25\"/>\n      <g ng-if=\"msg.payload.inside\" ng-attr-transform=\"{{msg.payload.transform}}\">\n        <path d=\"M 14,0 L -4,-5 L -1,0 L -4,5 Z\" fill=\"#ec3426\" stroke=\"white\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"1.6\" fill=\"#202020\" stroke=\"white\" stroke-width=\".6\"/>\n      </g>\n    </svg>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.degrees != null\">x {{msg.payload.x | number:3}} m · y {{msg.payload.y | number:3}} m · θ {{msg.payload.degrees | number:1}}°</div>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.degrees != null\">{{msg.payload.count == null ? \"LD19 データ待ち\" : \"LD19　1回転 \" + msg.payload.count + \" 点（16点ごとに表示）\"}}</div>\n  <div class=\"drive-map-field-output\" ng-if=\"!msg || msg.payload.status\">{{msg.payload.status || '姿勢データ待ち'}}</div>\n</div>",
+    "templateScope": "local",
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "x": 690,
+    "y": 460,
+    "wires": [
+      []
+    ]
+  }
+]
