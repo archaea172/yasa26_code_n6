@@ -10,6 +10,7 @@ typedef struct
     float32_t angle_gain;
     float32_t vel_parallel_max;
     float32_t vel_angle_max;
+    float32_t goal_tolerance;
 } go_to_goal_parameters_t;
 
 void calc_pose_to_goal(

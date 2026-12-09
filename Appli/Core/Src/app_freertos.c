@@ -22,6 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "FreeRTOS.h"
 #include "arm_math.h"
 #include "arm_math_types.h"
 #include "cmsis_os2.h"
@@ -38,6 +39,7 @@
 #include "dynamixel.h"
 #include "robot_drive.h"
 #include "mcl_n6.h"
+#include "pursuit.h"
 #include "queue.h"
 /* USER CODE END Includes */
 
@@ -86,8 +88,8 @@ static osMutexId_t vl53l5cx_zone_mutex;
 static QueueHandle_t odom_velocity_queue;
 static const Pose2D_t zero_odom = {0};
 
-volatile float32_t vel_parallel = 0;
-volatile float32_t omega = 0;
+volatile float32_t ref_x = 0.25;
+volatile float32_t ref_y = 0.25;
 
 volatile Pose2D_t pose_monitor = {0};
 /* USER CODE END Variables */
@@ -534,17 +536,24 @@ void startOdomTask(void *argument)
 void pathFollowTask(void *argument)
 {
   /* USER CODE BEGIN pathFollowTask */
-  robot_vel_t request_vel;
+  Pose2D_t robot_pose;
   TickType_t lastWakeTime = xTaskGetTickCount();
   /* Infinite loop */
   for(;;)
   {
-    request_vel.vel_parallel = vel_parallel;
-    request_vel.omega = omega;
+    robot_vel_t request_vel = {0};
+    if (xQueuePeek(poseQueueHandle, &robot_pose, 0) == pdPASS)
+    {
+      calc_pose_to_goal(
+        robot_pose.x, robot_pose.y, robot_pose.theta,
+        ref_x, ref_y,
+        &request_vel.vel_parallel, &request_vel.omega
+      );
+    }
     if (osOK != osMessageQueuePut(robotVelQueueHandle, &request_vel, 0U, osWaitForever))
       continue;
     
-    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(10));
+    xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(50));
   }
   /* USER CODE END pathFollowTask */
 }

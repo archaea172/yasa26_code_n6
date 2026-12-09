@@ -7,7 +7,10 @@
 
 static go_to_goal_parameters_t pursuit_parameters = {
     .distance_gain = 1.0,
-    .angle_gain = 0.1
+    .angle_gain = 0.1,
+    .vel_parallel_max = 0.2,
+    .vel_angle_max = 3.0,
+    .goal_tolerance = 0.05
 };
 
 
@@ -21,6 +24,12 @@ void calc_pose_to_goal(
     float32_t dy = ref_y - pose_y;
 
     float32_t L2 = dx*dx + dy*dy;
+    if (L2 <= pursuit_parameters.goal_tolerance * pursuit_parameters.goal_tolerance_m)
+    {
+        *vel_parallel = 0.0f;
+        *omega = 0.0f;
+        return;
+    }
 
     float32_t distance_diff;
     arm_sqrt_f32(L2, &distance_diff);
