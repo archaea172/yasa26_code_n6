@@ -3,7 +3,7 @@
     "id": "706f736500000001",
     "type": "tab",
     "label": "MCL Pose",
-    "info": "Pose Probe In と Pose Probe Out で同じ ST-LINK を選択。実機の Appli と同じ ELF の pose_monitor.x、.y、.theta をこの順に MCL pose に設定します。地図は inrof_field.pgm。左下原点、右が +x、上が +y、1画素 0.01 m。"
+    "info": "Probe In と Probe Out に同じ ST-LINK を設定し、variables のアドレスと並びを実機の Appli ELF に合わせて Deploy します。取得開始後、地図をクリックすると目標座標が X・Y 欄に入ります。値を編集し、「移動」を押すと ref_x と ref_y に目標位置（m）を書き込みます。緑の円は実機から読み戻した目標位置です。取得終了で地図からの書き込みも終了します。"
   },
   {
     "id": "706f736500000002",
@@ -90,6 +90,16 @@
         "name": "pose_monitor.theta",
         "address": "0x34091134",
         "type": "9"
+      },
+      {
+        "name": "ref_x",
+        "address": "0x34080010",
+        "type": "9"
+      },
+      {
+        "name": "ref_y",
+        "address": "0x3408000c",
+        "type": "9"
       }
     ],
     "mode": "direct",
@@ -102,7 +112,8 @@
     "y": 80,
     "wires": [
       [
-        "706f736500000007"
+        "706f736500000007",
+        "706f736500000011"
       ],
       []
     ]
@@ -137,7 +148,7 @@
     "type": "function",
     "z": "706f736500000001",
     "name": "姿勢を地図座標に変換",
-    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    return { payload: { status: msg.topic === \"start\" ? \"姿勢データ待ち\" : \"取得終了\" } };\n}\n\nconst frame = msg.payload;\nif (frame?.groupname !== \"MCL pose\" || !Array.isArray(frame.data)) return null;\nconst channels = frame.data;\nconst count = channels[0]?.length;\nif (channels.length !== 3 || !count ||\n    !channels.every(channel => Array.isArray(channel) && channel.length === count)) return null;\n\nconst [x, y, theta] = channels.map(channel => channel[count - 1]?.y);\nif (![x, y, theta].every(Number.isFinite)) return { payload: { status: \"姿勢データ無効\" } };\n\n// inrof_field: 181 × 231 cells, 0.01 m/cell, origin (0, 0), yaw 0.\nconst u = x * 100;\nconst v = 231 - y * 100;\nconst degrees = theta * 180 / Math.PI;\nconst inside = x >= 0 && x < 1.81 && y >= 0 && y < 2.31;\nreturn { payload: {\n    x, y, degrees, inside,\n    transform: \"translate(\" + u + \" \" + v + \") rotate(\" + (-degrees) + \")\",\n    status: inside ? \"\" : \"地図の範囲外\"\n} };",
+    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    context.set(\"active\", msg.topic === \"start\");\n    return { payload: { status: msg.topic === \"start\" ? \"姿勢データ待ち\" : \"取得終了\" } };\n}\n\nconst frame = msg.payload;\nif (!context.get(\"active\") || frame?.groupname !== \"MCL pose\" || !Array.isArray(frame.data)) return null;\nconst channels = frame.data;\nconst count = channels[0]?.length;\nif (channels.length !== 5 || !count ||\n    !channels.every(channel => Array.isArray(channel) && channel.length === count)) return null;\n\nconst [x, y, theta, tx, ty] = channels.map(channel => channel[count - 1]?.y);\nif (![x, y, theta].every(Number.isFinite)) return { payload: { status: \"姿勢データ無効\" } };\n\n// inrof_field: 181 × 231 cells, 0.01 m/cell, origin (0, 0), yaw 0.\nconst u = x * 100;\nconst v = 231 - y * 100;\nconst degrees = theta * 180 / Math.PI;\nconst inside = x >= 0 && x < 1.81 && y >= 0 && y < 2.31;\nreturn { payload: {\n    x, y, degrees, inside,\n    target: Number.isFinite(tx) && Number.isFinite(ty) ? {x: tx, y: ty, u: tx * 100, v: 231 - ty * 100} : null,\n    transform: \"translate(\" + u + \" \" + v + \") rotate(\" + (-degrees) + \")\",\n    status: inside ? \"\" : \"地図の範囲外\"\n} };",
     "outputs": 1,
     "x": 370,
     "y": 220,
@@ -155,15 +166,33 @@
     "name": "フィールド上の自己位置",
     "order": 3,
     "width": "6",
-    "height": "9",
-    "format": "<style>\n.pose-field {width:100%; max-width:300px; margin:0 auto;}\n.pose-field-map {position:relative; width:100%; overflow:hidden;}\n.pose-field-map img {display:block; width:100%; height:auto; image-rendering:pixelated;}\n.pose-field-map svg {position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}\n.pose-field-output {margin:.4em 0; text-align:center; font-variant-numeric:tabular-nums;}\n</style>\n<div class=\"pose-field\">\n  <div class=\"pose-field-map\">\n    <img alt=\"競技フィールドの地図\" width=\"181\" height=\"231\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAADnCAAAAAB9fkiJAAABQElEQVR4nO3bsW3DQAAEQfXfG2txC84dHCARWuKN2fx5Ez/J1+vMfs6Luou6i7qLuutINHUYdRd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXddepd6rUVdRd1F3UXdRd99RPfS5zU32NqP/uUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe/dQ9a3T1O/sUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe5eaeu9SU+/dQ+9UqannLjX13qWm3rvU1HuXmnrvUlPvXWrqvUtNvXepqfcuNfXepabeu9Sh+t7pp/79/96zvxd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXdRd116nqE9nUXdRd1F3UXdRdn6j3W8ao99XrjW4TNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTX1f1e/39Pm6/oFnXVOKRbey9kAAAAASUVORK5CYII=\">\n    <svg viewBox=\"0 0 181 231\" aria-label=\"推定位置と向き\">\n      <g ng-if=\"msg.payload.inside\" ng-attr-transform=\"{{msg.payload.transform}}\">\n        <path d=\"M 14,0 L -4,-5 L -1,0 L -4,5 Z\" fill=\"#ec3426\" stroke=\"white\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"1.6\" fill=\"#202020\" stroke=\"white\" stroke-width=\".6\"/>\n      </g>\n    </svg>\n  </div>\n  <div class=\"pose-field-output\" ng-if=\"msg.payload.degrees != null\">x {{msg.payload.x | number:3}} m · y {{msg.payload.y | number:3}} m · θ {{msg.payload.degrees | number:1}}°</div>\n  <div class=\"pose-field-output\" ng-if=\"!msg || msg.payload.status\">{{msg.payload.status || '姿勢データ待ち'}}</div>\n</div>",
+    "height": "91",
+    "format": "<style>\n.pose-field {width:100%; max-width:300px; margin:0 auto;}\n.pose-field-map {position:relative; width:100%; overflow:hidden;}\n.pose-field-map img {display:block; width:100%; height:auto; image-rendering:pixelated;}\n.pose-field-map svg {position:absolute; inset:0; width:100%; height:100%; }\n.pose-field-output {margin:.4em 0; text-align:center; font-variant-numeric:tabular-nums;}\n.pose-field .target-controls {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:4px 0;}\n.pose-field .target-controls input {width:5em; box-sizing:border-box;}\n</style>\n<div class=\"pose-field\">\n  <div class=\"pose-field-map\">\n    <img alt=\"競技フィールドの地図\" width=\"181\" height=\"231\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAADnCAAAAAB9fkiJAAABQElEQVR4nO3bsW3DQAAEQfXfG2txC84dHCARWuKN2fx5Ez/J1+vMfs6Luou6i7qLuutINHUYdRd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXddepd6rUVdRd1F3UXdRd99RPfS5zU32NqP/uUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe/dQ9a3T1O/sUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe5eaeu9SU+/dQ+9UqannLjX13qWm3rvU1HuXmnrvUlPvXWrqvUtNvXepqfcuNfXepabeu9Sh+t7pp/79/96zvxd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXdRd116nqE9nUXdRd1F3UXdRdn6j3W8ao99XrjW4TNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTX1f1e/39Pm6/oFnXVOKRbey9kAAAAASUVORK5CYII=\">\n    <svg ng-click=\"setTarget($event)\" ng-style=\"{cursor: msg.payload.target ? 'crosshair' : 'default'}\" viewBox=\"0 0 181 231\" aria-label=\"推定位置と向き\">\n      <circle ng-if=\"msg.payload.target\" ng-attr-cx=\"{{msg.payload.target.u}}\" ng-attr-cy=\"{{msg.payload.target.v}}\" r=\"3.2\" fill=\"none\" stroke=\"#00854b\" stroke-width=\"1.5\"/>\n      <g ng-if=\"msg.payload.inside\" ng-attr-transform=\"{{msg.payload.transform}}\">\n        <path d=\"M 14,0 L -4,-5 L -1,0 L -4,5 Z\" fill=\"#ec3426\" stroke=\"white\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"1.6\" fill=\"#202020\" stroke=\"white\" stroke-width=\".6\"/>\n      </g>\n    </svg>\n  </div>\n  <div class=\"pose-field-output\" ng-if=\"msg.payload.degrees != null\">x {{msg.payload.x | number:3}} m · y {{msg.payload.y | number:3}} m · θ {{msg.payload.degrees | number:1}}°</div>\n  <div class=\"pose-field-output\" ng-if=\"!msg || msg.payload.status\">{{msg.payload.status || '姿勢データ待ち'}}</div>\n  <div class=\"pose-field-output\" ng-if=\"msg.payload.target\">実機の目標 x {{msg.payload.target.x | number:3}} m · y {{msg.payload.target.y | number:3}} m</div>\n  <div class=\"target-controls\">\n    <label>X (m) <input type=\"number\" min=\"0\" step=\"any\" ng-model=\"draft.x\"></label>\n    <label>Y (m) <input type=\"number\" min=\"0\" step=\"any\" ng-model=\"draft.y\"></label>\n    <button type=\"button\" ng-click=\"move()\" ng-disabled=\"!canMove()\">移動</button>\n  </div>\n</div>\n<script>\n(function(scope) {\n    scope.draft = {};\n    function inside(x, y) {\n        return Number.isFinite(x) && x >= 0 && x < 1.81 &&\n            Number.isFinite(y) && y >= 0 && y < 2.31;\n    }\n    scope.canMove = function() {\n        return !!scope.msg?.payload?.target && inside(scope.draft.x, scope.draft.y);\n    };\n    scope.move = function() {\n        if (scope.canMove()) scope.send({topic: \"set-target\", payload: {x: scope.draft.x, y: scope.draft.y}});\n    };\n    scope.setTarget = function(event) {\n        if (!scope.msg?.payload?.target) return;\n        const svg = event.currentTarget;\n        const matrix = svg.getScreenCTM();\n        if (!matrix) return;\n        const point = svg.createSVGPoint();\n        point.x = event.clientX;\n        point.y = event.clientY;\n        const local = point.matrixTransform(matrix.inverse());\n        const x = local.x / 100, y = (231 - local.y) / 100;\n        if (inside(x, y)) {\n            scope.draft.x = Math.min(1.809, Number(x.toFixed(3)));\n            scope.draft.y = Math.min(2.309, Number(y.toFixed(3)));\n        }\n    };\n})(scope);\n</script>",
     "templateScope": "local",
     "fwdInMessages": false,
-    "resendOnRefresh": true,
+    "resendOnRefresh": false,
     "x": 625,
     "y": 220,
     "wires": [
-      []
+      [
+        "706f736500000011"
+      ]
+    ],
+    "storeOutMessages": false
+  },
+  {
+    "id": "706f736500000011",
+    "type": "function",
+    "z": "706f736500000001",
+    "name": "入力した目標座標を書込",
+    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    context.set(\"config\", msg.topic === \"start\" ? msg.payload : null);\n    return null;\n}\nconst config = context.get(\"config\");\nif (msg.topic !== \"set-target\" || !config?.variablelist) return null;\nconst {x, y} = msg.payload || {};\nif (![x, y].every(Number.isFinite) || x < 0 || x >= 1.81 || y < 0 || y >= 2.31) return null;\nconst refs = [\"ref_x\", \"ref_y\"].map(name => config.variablelist.find(v => v.name === name && Number(v.type) === 9));\nif (refs.some(v => !v)) {\n    node.error(\"variables に float の ref_x と ref_y を設定してください。\", msg);\n    return null;\n}\nreturn {topic: \"write\", payload: {accesspoint: config.accesspoint,\n    variablelist: refs.map((v, i) => ({...v, value: String([x, y][i])}))}};",
+    "outputs": 1,
+    "x": 650,
+    "y": 320,
+    "wires": [
+      [
+        "706f736500000007"
+      ]
     ]
   }
 ]
