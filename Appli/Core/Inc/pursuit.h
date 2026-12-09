@@ -6,13 +6,16 @@
 
 typedef struct
 {
-    
-} pure_pursuit_t;
+    float32_t distance_gain;
+    float32_t angle_gain;
+    float32_t vel_parallel_max;
+    float32_t vel_angle_max;
+} go_to_goal_parameters_t;
 
-float32_t calc_omega(
-    float32_t v_parallel,
+void calc_pose_to_goal(
     float32_t pose_x, float32_t pose_y, float32_t pose_theta,
-    float32_t ref_x, float32_t ref_y
+    float32_t ref_x, float32_t ref_y,
+    float32_t * vel_parallel, float32_t * omega
 );
 
 #endif
