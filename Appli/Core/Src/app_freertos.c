@@ -72,6 +72,13 @@ typedef struct {
 extern UART_HandleTypeDef huart1;
 extern UART_HandleTypeDef huart8;
 
+volatile uint32_t mcl_reset_requested = 0U;
+/* Protected by ld19_scan_mutex. Skip the revolution straddling a reset. */
+static unsigned ld19_scans_until_mcl_ready;
+/* Access while holding the item from odomQueueHandle. */
+static TickType_t odom_reset_tick;
+static bool odom_reset_pending;
+
 StreamBufferHandle_t ld19_stream;
 volatile uint32_t ld19_rx_errors;
 
@@ -333,6 +340,8 @@ void StartLD19Task(void *argument)
           Error_Handler();
         ld19_scan_t *spare = ld19_latest_scan;
         ld19_latest_scan = current;
+        if (ld19_scans_until_mcl_ready > 0U)
+          --ld19_scans_until_mcl_ready;
         osMutexRelease(ld19_scan_mutex);
         current = next;
         next = spare;
@@ -356,12 +365,32 @@ void StartMclTask(void *argument)
   
   static ld19_scan_t scan;
   static particles_t particles;
-  if (mcl_init(&particles) != HAL_OK)
+  Pose2D_t pose;
+  if (mcl_init(&particles, &pose) != HAL_OK)
     Error_Handler();
   /* Infinite loop */
   for(;;)
   {
-    if (ld19_copy_latest_scan(&scan))
+    if (mcl_reset_requested == 1U)
+    {
+      mcl_reset_requested = 0U;
+      if (osMutexAcquire(ld19_scan_mutex, osWaitForever) != osOK)
+        Error_Handler();
+      ld19_scans_until_mcl_ready = 2U;
+      osMutexRelease(ld19_scan_mutex);
+
+      Pose2D_t discarded;
+      if (osMessageQueueGet(odomQueueHandle, &discarded, NULL, osWaitForever) != osOK)
+        Error_Handler();
+      odom_reset_tick = xTaskGetTickCount();
+      odom_reset_pending = true;
+      if (osMessageQueuePut(odomQueueHandle, &zero_odom, 0U, 0U) != osOK ||
+          mcl_init(&particles, &pose) != HAL_OK)
+        Error_Handler();
+      xQueueOverwrite((QueueHandle_t)poseQueueHandle, &pose);
+      pose_monitor = pose;
+    }
+    else if (ld19_copy_latest_scan(&scan))
     {
       uint32_t start = HAL_GetTick();
       Pose2D_t odom;
@@ -385,7 +414,7 @@ void StartMclTask(void *argument)
         ++rear_count;
       }
 
-      Pose2D_t pose = mcl_process(ranges, angles, rear_count, &particles, odom);
+      pose = mcl_process(ranges, angles, rear_count, &particles, odom);
       xQueueOverwrite((QueueHandle_t)poseQueueHandle, &pose);
       pose_monitor = pose;
 
@@ -491,7 +520,7 @@ void startOdomTask(void *argument)
   robot_vel_t vel;
   Pose2D_t pose;
   if (xQueuePeek(odom_velocity_queue, &vel, portMAX_DELAY) != pdPASS ||
-      osMessageQueueGet(poseQueueHandle, &pose, NULL, osWaitForever) != osOK)
+      xQueuePeek((QueueHandle_t)poseQueueHandle, &pose, portMAX_DELAY) != pdPASS)
     Error_Handler();
 
   TickType_t previous_tick = xTaskGetTickCount();
@@ -500,15 +529,23 @@ void startOdomTask(void *argument)
   {
     xQueuePeek(odom_velocity_queue, &vel, 0);
     vTaskDelay(pdMS_TO_TICKS(10));
+    Pose2D_t delta;
+    if (osMessageQueueGet(odomQueueHandle, &delta, NULL, osWaitForever) != osOK)
+      Error_Handler();
     TickType_t now = xTaskGetTickCount();
-    float32_t dt = (float32_t)(now - previous_tick) / configTICK_RATE_HZ;
+    TickType_t elapsed = now - previous_tick;
+    if (odom_reset_pending)
+    {
+      TickType_t since_reset = now - odom_reset_tick;
+      if (since_reset < elapsed)
+        elapsed = since_reset;
+      odom_reset_pending = false;
+    }
+    float32_t dt = (float32_t)elapsed / configTICK_RATE_HZ;
     previous_tick = now;
 
     float32_t distance = vel.vel_parallel * dt;
     float32_t turn = vel.omega * dt;
-    Pose2D_t delta;
-    if (osMessageQueueGet(odomQueueHandle, &delta, NULL, osWaitForever) != osOK)
-      Error_Handler();
     const float32_t half_turn = 0.5f * turn;
     const float32_t mid_heading = delta.theta + half_turn;
     const float32_t cos_mid = arm_cos_f32(mid_heading);
@@ -566,7 +603,7 @@ bool ld19_copy_latest_scan(ld19_scan_t *scan)
       osMutexAcquire(ld19_scan_mutex, osWaitForever) != osOK)
     return false;
 
-  size_t count = ld19_latest_scan->count;
+  size_t count = ld19_scans_until_mcl_ready == 0U ? ld19_latest_scan->count : 0U;
   if (count != 0)
   {
     memcpy(scan->points, ld19_latest_scan->points, count * sizeof scan->points[0]);

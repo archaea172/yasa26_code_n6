@@ -22,7 +22,7 @@ static volatile mcl_param_t parameters = {
     .distance_sigma = 0.03,
     .odom_noise_initial_linear = 0.1,
     .odom_noise_initial_theta = 0.3,
-    .scan_skip = 10,
+    .scan_skip = 5,
 };
 
 static HAL_StatusTypeDef mcl_read_random(uint32_t *value)
@@ -237,8 +237,11 @@ static void resample_particles(particles_t *particles)
     }
 }
 
-HAL_StatusTypeDef mcl_init(particles_t *particles)
+HAL_StatusTypeDef mcl_init(particles_t *particles, Pose2D_t *initial_pose)
 {
+    const Pose2D_t center = parameters.initial_pose;
+    const float32_t linear_sigma = parameters.odom_noise_initial_linear;
+    const float32_t theta_sigma = parameters.odom_noise_initial_theta;
     const float32_t w0 = 1.0 / PARTICLE_NUM;
     uint32_t rng_r1, rng_r2, rng_r3, rng_r4;
     for (int i = 0; i < PARTICLE_NUM; ++i)
@@ -252,14 +255,15 @@ HAL_StatusTypeDef mcl_init(particles_t *particles)
         
         float32_t noise1[2];
         float32_t noise2[2];
-        radom_normal(0, parameters.odom_noise_initial_linear, rng_r1, rng_r2, noise1);
-        radom_normal(0, parameters.odom_noise_initial_theta, rng_r3, rng_r4, noise2);
-        particles->x[i]     = parameters.initial_pose.x     + noise1[0];
-        particles->y[i]     = parameters.initial_pose.y     + noise1[1];
-        particles->theta[i] = parameters.initial_pose.theta + noise2[0];
+        radom_normal(0, linear_sigma, rng_r1, rng_r2, noise1);
+        radom_normal(0, theta_sigma, rng_r3, rng_r4, noise2);
+        particles->x[i]     = center.x     + noise1[0];
+        particles->y[i]     = center.y     + noise1[1];
+        particles->theta[i] = center.theta + noise2[0];
         particles->weight[i] = w0;
     }
 
+    *initial_pose = center;
     return HAL_OK;
 }
 

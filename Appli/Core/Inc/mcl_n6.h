@@ -47,7 +47,7 @@ typedef struct
     uint32_t scan_skip;
 } mcl_param_t;
 
-HAL_StatusTypeDef mcl_init(particles_t *particles);
+HAL_StatusTypeDef mcl_init(particles_t *particles, Pose2D_t *initial_pose);
 /* Ranges are in metres, scan angles are counterclockwise radians from forward.
  * The estimated position is the LiDAR origin. odom is its displacement
  * expressed in the robot axes at the start of the interval:
