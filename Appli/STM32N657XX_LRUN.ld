@@ -39,7 +39,9 @@ ENTRY(Reset_Handler)
 MEMORY
 {
   ROM    (xrw)    : ORIGIN = 0x34000400,   LENGTH = 511K
-  RAM    (xrw)    : ORIGIN = 0x34080000,   LENGTH = 1536K
+  /* The model's activation pool starts at 0x34100000. */
+  RAM    (xrw)    : ORIGIN = 0x34080000,   LENGTH = 512K
+  XSPI2  (r)      : ORIGIN = 0x71000000,   LENGTH = 112M
 }
 /* Highest address of the user mode stack */
 _estack = ORIGIN(RAM) + LENGTH(RAM); /* end of "RAM" Ram type memory */
@@ -77,6 +79,13 @@ SECTIONS
     . = ALIGN(4);
     _etext = .;        /* define a global symbols at end of code */
   } >ROM
+
+  .AI_XSPI2 :
+  {
+    KEEP(*(.AI_XSPI2))
+    *network_atonbuf.xSPI2*(.rodata*)
+    *(.rodata._ec_blob_*)
+  } >XSPI2
 
   /* Constant data into "RAM" Ram type memory */
   .rodata :

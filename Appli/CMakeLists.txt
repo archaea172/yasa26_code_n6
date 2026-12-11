@@ -46,6 +46,7 @@ set(CMAKE_CXX_COMPILER_FORCED "true")
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
+    USE_RETARGET_IO_FROM_TOOL=1
 )
 
 # Enable CMake support for ASM and C languages
@@ -82,6 +83,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    "${CMAKE_CURRENT_SOURCE_DIR}/../Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_cacheaxi.c"
     "${LD19_ROOT}/Src/ld19.c"
     "${VL53L5CX_ROOT}/VL53L5CX_ULD_API/src/vl53l5cx_api.c"
     "${VL53L5CX_ROOT}/Platform/platform.c"
@@ -115,7 +117,9 @@ if((CMAKE_C_STANDARD EQUAL 90) OR (CMAKE_C_STANDARD EQUAL 99))
     message(ERROR "Generated code requires C11 or higher")
 endif()
 
-
+include(STM32CubeAIStudio.cmake)
+set_property(TARGET ${CMAKE_PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/${STM32_LINKER_SCRIPT}")
 
 
 

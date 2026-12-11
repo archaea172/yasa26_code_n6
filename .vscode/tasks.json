@@ -17,7 +17,7 @@
             "args": [
                 "-NoProfile",
                 "-Command",
-                "$ErrorActionPreference = 'Stop'; $elf = (Resolve-Path 'yasa26_code_n6_Appli.elf').Path; $entry = 'PC=0x{0:X8}' -f [BitConverter]::ToUInt32([IO.File]::ReadAllBytes($elf), 24); STM32_Programmer_CLI -c port=SWD mode=HOTPLUG ap=1 -halt -w $elf -v -coreReg MSP=0x34200000 $entry -run; exit $LASTEXITCODE"
+                "$ErrorActionPreference = 'Stop'; $elf = (Resolve-Path 'yasa26_code_n6_Appli.elf').Path; $entry = 'PC=0x{0:X8}' -f [BitConverter]::ToUInt32([IO.File]::ReadAllBytes($elf), 24); STM32_Programmer_CLI -c port=SWD mode=HOTPLUG ap=1 -halt -w $elf -v -coreReg MSP=0x34100000 $entry -run; exit $LASTEXITCODE"
             ],
             "problemMatcher": []
         }
