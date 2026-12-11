@@ -43,6 +43,7 @@ typedef struct {
   int16_t distance_mm[VL53L5CX_RESOLUTION_8X8];
   uint8_t valid[VL53L5CX_RESOLUTION_8X8];
   uint32_t sequence;
+  TickType_t sample_tick;
 } vl53l5cx_msg_t;
 
 /* USER CODE END ET */

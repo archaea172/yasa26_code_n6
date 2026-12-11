@@ -478,6 +478,7 @@ void StartVl53l5Task(void *argument)
     {
       const VL53L5CX_ResultsData *results = TOF_App_GetResults();
       vl53l5cx_msg_t frame;
+      frame.sample_tick = xTaskGetTickCount();
       for (uint32_t zone = 0U; zone < VL53L5CX_RESOLUTION_8X8; ++zone)
       {
         uint32_t target = zone * VL53L5CX_NB_TARGET_PER_ZONE;
@@ -596,6 +597,9 @@ void pathFollowTask(void *argument)
   /* USER CODE BEGIN pathFollowTask */
   Pose2D_t robot_pose;
   static vl53l5cx_msg_t vl53_zone;
+  robot_vel_t vl53_request = {0};
+  /* Allow two sample periods at the configured 10 Hz ranging rate. */
+  const TickType_t vl53_timeout = pdMS_TO_TICKS(200);
   const stai_return_code ai_init = vl53_ai_init();
   vl53_ai_monitor.status = ai_init;
   TickType_t lastWakeTime = xTaskGetTickCount();
@@ -630,12 +634,21 @@ void pathFollowTask(void *argument)
           for (size_t i = 0; i < sizeof output1; ++i)
             vl53_ai_monitor.output1[i] = output1[i];
           vl53_ai_monitor.output2[0] = output2[0];
-          vl53_ai_monitor.left_target_rad_s = vl53_wheel_target_rad_s(output1[0]);
-          vl53_ai_monitor.right_target_rad_s = vl53_wheel_target_rad_s(output1[1]);
+          const float left = vl53_wheel_target_rad_s(output1[0]);
+          const float right = vl53_wheel_target_rad_s(output1[1]);
+          vl53_ai_monitor.left_target_rad_s = left;
+          vl53_ai_monitor.right_target_rad_s = right;
+          vl53_request.vel_parallel = DRIVE_WHEEL_RADIUS_M * (right + left) * 0.5f;
+          vl53_request.omega = DRIVE_WHEEL_RADIUS_M * (right - left) / DRIVE_TRACK_WIDTH_M;
         }
+        else
+          vl53_request = (robot_vel_t){0};
         vl53_ai_monitor.status = status;
         vl53_ai_monitor.frame = vl53_zone.sequence;
       }
+      if (xTaskGetTickCount() - vl53_zone.sample_tick >= vl53_timeout)
+        vl53_request = (robot_vel_t){0};
+      request_vel = vl53_request;
     }
 
     if (osOK != osMessageQueuePut(robotVelQueueHandle, &request_vel, 0U, osWaitForever))
