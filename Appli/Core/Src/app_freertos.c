@@ -72,6 +72,12 @@ enum PURSUIT_MODE
   GOALTOGO,
   VL53,
 };
+
+enum GRIPPER_MODE
+{
+  OPEN,
+  CLOSE,
+};
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -100,6 +106,7 @@ static bool vl53l5cx_frame_received;
 static osMutexId_t vl53l5cx_zone_mutex;
 
 static QueueHandle_t odom_velocity_queue;
+static QueueSetHandle_t dynamixel_queue_set;
 static const Pose2D_t zero_odom = {0};
 
 volatile float32_t ref_x = 0.25;
@@ -198,6 +205,7 @@ const osMessageQueueAttr_t gripperQueue_attributes = {
 static HAL_StatusTypeDef ld19_start_rx(void);
 static void vl53_encode_input(const vl53l5cx_msg_t *zone, int8_t *input);
 static float vl53_wheel_target_rad_s(int8_t quantized_speed);
+static uint16_t vl53_gripper_mode(int8_t quantized_output);
 
 /* USER CODE END FunctionPrototypes */
 
@@ -244,6 +252,13 @@ void MX_FREERTOS_Init(void) {
     Error_Handler();
   odom_velocity_queue = xQueueCreate(1, sizeof(robot_vel_t));
   if (odom_velocity_queue == NULL)
+    Error_Handler();
+
+  /* Queue-set members must be empty when added. Register before tasks can post commands. */
+  dynamixel_queue_set = xQueueCreateSet(1 + 1);
+  if (dynamixel_queue_set == NULL || robotVelQueueHandle == NULL || gripperQueueHandle == NULL ||
+      xQueueAddToSet(robotVelQueueHandle, dynamixel_queue_set) != pdPASS ||
+      xQueueAddToSet(gripperQueueHandle, dynamixel_queue_set) != pdPASS)
     Error_Handler();
   /* USER CODE END RTOS_QUEUES */
   /* creation of debugTask */
@@ -520,17 +535,36 @@ void StartDynamixelTask(void *argument)
 {
   /* USER CODE BEGIN dynamixelTask */
   drive_init();
-  QueueSetHandle_t set = xQueueCreateSet(1 + 1);
 
   robot_vel_t request;
+  uint16_t gripper_open;
   /* Infinite loop */
   for(;;)
   {
-    if (osOK != osMessageQueueGet(robotVelQueueHandle, &request, NULL, osWaitForever))
-      continue;
+    QueueSetMemberHandle_t ready = xQueueSelectFromSet(dynamixel_queue_set, portMAX_DELAY);
 
-    drive_send(request.vel_parallel, request.omega);
-    xQueueOverwrite(odom_velocity_queue, &request);
+    if (ready == robotVelQueueHandle)
+    {
+      if (xQueueReceive(robotVelQueueHandle, &request, 0) == pdPASS)
+      {
+        drive_send(request.vel_parallel, request.omega);
+        xQueueOverwrite(odom_velocity_queue, &request);
+      }
+    }
+    else if (ready == gripperQueueHandle)
+    {
+      if (xQueueReceive(gripperQueueHandle, &gripper_open, 0) == pdPASS)
+      {
+        if (OPEN == gripper_open)
+        {
+          gripper_send(90);
+        }
+        else if (CLOSE == gripper_open)
+        {
+          gripper_send(0);
+        }
+      }
+    }
   }
   /* USER CODE END dynamixelTask */
 }
@@ -649,6 +683,11 @@ void pathFollowTask(void *argument)
           vl53_ai_monitor.right_target_rad_s = right;
           vl53_request.vel_parallel = DRIVE_WHEEL_RADIUS_M * (right + left) * 0.5f;
           vl53_request.omega = DRIVE_WHEEL_RADIUS_M * (right - left) / DRIVE_TRACK_WIDTH_M;
+          if (xTaskGetTickCount() - vl53_zone.sample_tick < vl53_timeout)
+          {
+            uint16_t gripper_mode = vl53_gripper_mode(output2[0]);
+            osMessageQueuePut(gripperQueueHandle, &gripper_mode, 0U, osWaitForever);
+          }
         }
         else
           vl53_request = (robot_vel_t){0};
@@ -678,6 +717,16 @@ static float vl53_wheel_target_rad_s(int8_t quantized_speed)
   static const int zero_point[] = STAI_NETWORK_OUT_1_OFFSETS;
   const float speed_scale_rad_s = 10.0f;
   return (quantized_speed - zero_point[0]) * scale[0] * speed_scale_rad_s;
+}
+
+static uint16_t vl53_gripper_mode(int8_t quantized_output)
+{
+  _Static_assert(STAI_NETWORK_OUT_2_SIZE == 1 && STAI_NETWORK_OUT_2_SCALE_OFFSET_NUM == 1,
+                 "Expected a scalar gripper logit");
+  static const float scale[] = STAI_NETWORK_OUT_2_SCALES;
+  static const int zero_point[] = STAI_NETWORK_OUT_2_OFFSETS;
+  const float logit = (quantized_output - zero_point[0]) * scale[0];
+  return logit > 0.0f ? OPEN : CLOSE;
 }
 
 static int8_t vl53_quantize(float value)
