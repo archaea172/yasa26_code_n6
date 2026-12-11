@@ -3,6 +3,7 @@
 
 #define RIGHT_ID 2
 #define LEFT_ID 1
+#define GRIPPER_ID 3
 
 #define DRIVE_TRACK_WIDTH_M 0.14174f
 #define DRIVE_WHEEL_RADIUS_M 0.0424f
@@ -19,5 +20,6 @@ typedef struct {
 
 void drive_init();
 void drive_send(float v_parallel_m_s, float omega_rad_s);
+void gripper_send(float degree);
 
 #endif

@@ -30,12 +30,15 @@ void drive_init()
 {
     dynamixel_set_torque_enable(RIGHT_ID, 0U);
     dynamixel_set_torque_enable(LEFT_ID, 0U);
+    dynamixel_set_torque_enable(GRIPPER_ID, 0U);
 
     dynamixel_set_mode(RIGHT_ID, 0U, 0U);
     dynamixel_set_mode(LEFT_ID, 0U, 0U);
+    dynamixel_set_joint_mode(GRIPPER_ID);
 
     dynamixel_set_torque_enable(RIGHT_ID, 1U);
     dynamixel_set_torque_enable(LEFT_ID, 1U);
+    dynamixel_set_torque_enable(GRIPPER_ID, 1U);
 }
 
 void drive_send(float v_parallel_m_s, float omega_rad_s)
@@ -49,4 +52,10 @@ void drive_send(float v_parallel_m_s, float omega_rad_s)
         (uint8_t)left, (uint8_t)(left >> 8)
     };
     dynamixel_sync_write_v1(ids, MOVING_SPEED_ADDR, data, 2U, 2U);
+}
+
+void gripper_send(float degree)
+{
+    if (!isfinite(degree)) return;
+    dynamixel_set_goal_position(GRIPPER_ID, pos_to_value(degree));
 }
