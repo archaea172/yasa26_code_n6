@@ -187,6 +187,11 @@ osMessageQueueId_t poseQueueHandle;
 const osMessageQueueAttr_t poseQueue_attributes = {
   .name = "poseQueue"
 };
+/* Definitions for gripperQueue */
+osMessageQueueId_t gripperQueueHandle;
+const osMessageQueueAttr_t gripperQueue_attributes = {
+  .name = "gripperQueue"
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -230,6 +235,8 @@ void MX_FREERTOS_Init(void) {
   odomQueueHandle = osMessageQueueNew (1, sizeof(Pose2D_t), &odomQueue_attributes);
   /* creation of poseQueue */
   poseQueueHandle = osMessageQueueNew (1, sizeof(Pose2D_t), &poseQueue_attributes);
+  /* creation of gripperQueue */
+  gripperQueueHandle = osMessageQueueNew (1, sizeof(uint16_t), &gripperQueue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* Taking the single entry gives a task exclusive access to the interval delta. */
