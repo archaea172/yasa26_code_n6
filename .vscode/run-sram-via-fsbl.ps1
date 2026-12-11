@@ -31,7 +31,13 @@ $fsblBase = 0x34180400
 $null = Read-SramVectors $appImage $appBase 0x34080000 0x34100000
 $vectors = Read-SramVectors $fsblImage $fsblBase 0x341C0000 0x34200000
 $connect = @('-c', 'port=SWD', 'mode=HOTPLUG', 'ap=1')
-STM32_Programmer_CLI @connect -halt -w $appImage ('0x{0:X8}' -f $appBase) -v
-if ($LASTEXITCODE -ne 0) { throw 'Application download or verification failed.' }
-STM32_Programmer_CLI @connect -halt -w $fsblImage ('0x{0:X8}' -f $fsblBase) -v -coreReg ('MSP=0x{0:X8}' -f $vectors.MSP) ('PC=0x{0:X8}' -f $vectors.PC) -run
-if ($LASTEXITCODE -ne 0) { throw 'FSBL download, verification or launch failed.' }
+# Start from the development Boot ROM with reset CPU state, even when rerunning from FreeRTOS.
+STM32_Programmer_CLI @connect -hardRst
+if ($LASTEXITCODE -ne 0) { throw 'Hardware reset failed. Check BOOT1 and reconnect in development boot mode.' }
+
+# Keep one SWD session from halt through launch so neither image can run while it is being replaced.
+STM32_Programmer_CLI @connect -halt `
+    -w $appImage ('0x{0:X8}' -f $appBase) -v `
+    -w $fsblImage ('0x{0:X8}' -f $fsblBase) -v `
+    -coreReg ('MSP=0x{0:X8}' -f $vectors.MSP) ('PC=0x{0:X8}' -f $vectors.PC) -run
+if ($LASTEXITCODE -ne 0) { throw 'SRAM download, verification or FSBL launch failed.' }

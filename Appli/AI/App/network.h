@@ -2,7 +2,7 @@
   ******************************************************************************
   * @file    network.h
   * @author  STEdgeAI
-  * @date    2026-12-10 12:45:59
+  * @date    2026-12-11 21:02:17
   * @brief   Minimal description of the generated c-implemention of the network
   ******************************************************************************
   * @attention
@@ -20,7 +20,7 @@
 
 /******************************************************************************/
 #define LL_ATON_NETWORK_C_MODEL_NAME        "network"
-#define LL_ATON_NETWORK_ORIGIN_MODEL_NAME   "ball_cnn_int8_stm32"
+#define LL_ATON_NETWORK_ORIGIN_MODEL_NAME   "ball_cnn_int8"
 
 /************************** USER ALLOCATED IOs ********************************/
 // No user allocated inputs
