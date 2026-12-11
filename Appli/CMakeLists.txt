@@ -88,6 +88,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     "${VL53L5CX_ROOT}/VL53L5CX_ULD_API/src/vl53l5cx_api.c"
     "${VL53L5CX_ROOT}/Platform/platform.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/tof_app.c"
+    "${CMAKE_SOURCE_DIR}/Core/Src/vl53_ai.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/dynamixel.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/robot_drive.c"
     "${CMAKE_SOURCE_DIR}/Core/Src/mcl_n6.c"

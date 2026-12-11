@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "FreeRTOS.h"
+#include "vl53_ai.h"
 #include "arm_math.h"
 #include "arm_math_types.h"
 #include "cmsis_os2.h"
@@ -31,6 +32,8 @@
 #include "projdefs.h"
 #include "stream_buffer.h"
 #include <errno.h>
+#include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -64,7 +67,11 @@ typedef struct {
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
+enum PURSUIT_MODE
+{
+  GOALTOGO,
+  VL53,
+};
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -99,6 +106,17 @@ volatile float32_t ref_x = 0.25;
 volatile float32_t ref_y = 0.25;
 
 volatile Pose2D_t pose_monitor = {0};
+
+static volatile struct {
+  stai_return_code status;
+  uint32_t frame;
+  float left_target_rad_s;
+  float right_target_rad_s;
+  int8_t output1[STAI_NETWORK_OUT_1_SIZE];
+  int8_t output2[STAI_NETWORK_OUT_2_SIZE];
+} vl53_ai_monitor;
+
+volatile uint8_t pursuit_mode = VL53;
 /* USER CODE END Variables */
 /* Definitions for debugTask */
 osThreadId_t debugTaskHandle;
@@ -147,7 +165,7 @@ osThreadId_t pathFollowTaskHandle;
 const osThreadAttr_t pathFollowTask_attributes = {
   .name = "pathFollowTask",
   .priority = (osPriority_t) osPriorityLow,
-  .stack_size = 128 * 4
+  .stack_size = 1024 * 4
 };
 /* Definitions for debugQueue */
 osMessageQueueId_t debugQueueHandle;
@@ -173,6 +191,8 @@ const osMessageQueueAttr_t poseQueue_attributes = {
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 static HAL_StatusTypeDef ld19_start_rx(void);
+static void vl53_encode_input(const vl53l5cx_msg_t *zone, int8_t *input);
+static float vl53_wheel_target_rad_s(int8_t quantized_speed);
 
 /* USER CODE END FunctionPrototypes */
 
@@ -471,6 +491,7 @@ void StartVl53l5Task(void *argument)
       if (osMutexAcquire(vl53l5cx_zone_mutex, osWaitForever) != osOK)
         Error_Handler();
 
+      frame.sequence = vl53l5cx_latest_zone.sequence + 1U;
       vl53l5cx_latest_zone = frame;
       vl53l5cx_frame_received = true;
 
@@ -574,19 +595,49 @@ void pathFollowTask(void *argument)
 {
   /* USER CODE BEGIN pathFollowTask */
   Pose2D_t robot_pose;
+  static vl53l5cx_msg_t vl53_zone;
+  const stai_return_code ai_init = vl53_ai_init();
+  vl53_ai_monitor.status = ai_init;
   TickType_t lastWakeTime = xTaskGetTickCount();
   /* Infinite loop */
   for(;;)
   {
     robot_vel_t request_vel = {0};
-    if (xQueuePeek(poseQueueHandle, &robot_pose, 0) == pdPASS)
+
+    if (GOALTOGO == pursuit_mode)
     {
-      calc_pose_to_goal(
-        robot_pose.x, robot_pose.y, robot_pose.theta,
-        ref_x, ref_y,
-        &request_vel.vel_parallel, &request_vel.omega
-      );
+      if (xQueuePeek(poseQueueHandle, &robot_pose, 0) == pdPASS)
+      {
+        calc_pose_to_goal(
+          robot_pose.x, robot_pose.y, robot_pose.theta,
+          ref_x, ref_y,
+          &request_vel.vel_parallel, &request_vel.omega
+        );
+      }
     }
+    else if (VL53 == pursuit_mode)
+    {
+      if (ai_init == STAI_SUCCESS && vl53l5cx_copy_latest_zone(&vl53_zone) &&
+          vl53_zone.sequence != vl53_ai_monitor.frame)
+      {
+        int8_t input[STAI_NETWORK_IN_1_SIZE];
+        int8_t output1[STAI_NETWORK_OUT_1_SIZE];
+        int8_t output2[STAI_NETWORK_OUT_2_SIZE];
+        vl53_encode_input(&vl53_zone, input);
+        stai_return_code status = vl53_ai_run_frame(input, output1, output2);
+        if (status == STAI_SUCCESS)
+        {
+          for (size_t i = 0; i < sizeof output1; ++i)
+            vl53_ai_monitor.output1[i] = output1[i];
+          vl53_ai_monitor.output2[0] = output2[0];
+          vl53_ai_monitor.left_target_rad_s = vl53_wheel_target_rad_s(output1[0]);
+          vl53_ai_monitor.right_target_rad_s = vl53_wheel_target_rad_s(output1[1]);
+        }
+        vl53_ai_monitor.status = status;
+        vl53_ai_monitor.frame = vl53_zone.sequence;
+      }
+    }
+
     if (osOK != osMessageQueuePut(robotVelQueueHandle, &request_vel, 0U, osWaitForever))
       continue;
     
@@ -597,6 +648,40 @@ void pathFollowTask(void *argument)
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+static float vl53_wheel_target_rad_s(int8_t quantized_speed)
+{
+  _Static_assert(STAI_NETWORK_OUT_1_SIZE == 2 && STAI_NETWORK_OUT_1_SCALE_OFFSET_NUM == 1,
+                 "Expected two wheel speeds with shared quantization");
+  static const float scale[] = STAI_NETWORK_OUT_1_SCALES;
+  static const int zero_point[] = STAI_NETWORK_OUT_1_OFFSETS;
+  const float speed_scale_rad_s = 10.0f;
+  return (quantized_speed - zero_point[0]) * scale[0] * speed_scale_rad_s;
+}
+
+static int8_t vl53_quantize(float value)
+{
+  static const float scale[] = STAI_NETWORK_IN_1_SCALES;
+  static const int zero_point[] = STAI_NETWORK_IN_1_OFFSETS;
+  long q = lrintf(value / scale[0]) + zero_point[0];
+  if (q > INT8_MAX) return INT8_MAX;
+  if (q < INT8_MIN) return INT8_MIN;
+  return (int8_t)q;
+}
+
+static void vl53_encode_input(const vl53l5cx_msg_t *zone, int8_t *input)
+{
+  _Static_assert(STAI_NETWORK_IN_1_SIZE == 2 * VL53L5CX_RESOLUTION_8X8,
+                 "Expected two 8x8 input planes");
+  const int8_t invalid = vl53_quantize(0.0f);
+  const int8_t valid = vl53_quantize(1.0f);
+  for (size_t i = 0; i < VL53L5CX_RESOLUTION_8X8; ++i)
+  {
+    /* Sensor row order, distance in metres followed by the binary validity plane. */
+    input[i] = zone->valid[i] ? vl53_quantize(zone->distance_mm[i] * 0.001f) : invalid;
+    input[VL53L5CX_RESOLUTION_8X8 + i] = zone->valid[i] ? valid : invalid;
+  }
+}
+
 bool ld19_copy_latest_scan(ld19_scan_t *scan)
 {
   if (scan == NULL || ld19_scan_mutex == NULL ||
