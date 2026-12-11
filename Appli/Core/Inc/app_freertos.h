@@ -75,6 +75,7 @@ extern osMessageQueueId_t debugQueueHandle;
 extern osMessageQueueId_t robotVelQueueHandle;
 extern osMessageQueueId_t odomQueueHandle;
 extern osMessageQueueId_t poseQueueHandle;
+extern osMessageQueueId_t gripperQueueHandle;
 
 /* Exported function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
