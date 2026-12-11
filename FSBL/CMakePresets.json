@@ -18,6 +18,13 @@
             }
         },
         {
+            "name": "SramDev",
+            "inherits": "Debug",
+            "cacheVariables": {
+                "FSBL_PRELOADED_APPLI": "ON"
+            }
+        },
+        {
             "name": "Release",
             "inherits": "default",
             "cacheVariables": {

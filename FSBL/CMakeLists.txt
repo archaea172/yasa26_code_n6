@@ -39,6 +39,10 @@ add_executable(${CMAKE_PROJECT_NAME})
 # Include mx-generated
 include("mx-generated.cmake")
 
+option(FSBL_PRELOADED_APPLI "Start the application already loaded into SRAM by ST-LINK" OFF)
+if(FSBL_PRELOADED_APPLI)
+    target_compile_definitions(STM32_ExtMem_Manager PRIVATE EXTMEM_DEBUG_NO_LOAD_FROM_EXT_FLASH)
+endif()
 
 # In order to use CMake for cross-compiling
 set(CMAKE_CXX_COMPILER_FORCED "true")

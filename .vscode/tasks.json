@@ -9,15 +9,40 @@
             "problemMatcher": "$gcc"
         },
         {
-            "label": "Appli: Write to SRAM and Run",
+            "label": "FSBL: Configure SRAM development",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--preset", "SramDev"],
+            "options": { "cwd": "${workspaceFolder}/FSBL" },
+            "problemMatcher": []
+        },
+        {
+            "label": "FSBL: Build SRAM development",
+            "dependsOn": "FSBL: Configure SRAM development",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "${workspaceFolder}/FSBL/build/SramDev"],
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "NPU: Write model to external Flash",
             "dependsOn": "Appli: Build",
             "type": "process",
             "command": "powershell.exe",
-            "options": { "cwd": "${workspaceFolder}/Appli/build" },
             "args": [
-                "-NoProfile",
-                "-Command",
-                "$ErrorActionPreference = 'Stop'; $elf = (Resolve-Path 'yasa26_code_n6_Appli.elf').Path; $entry = 'PC=0x{0:X8}' -f [BitConverter]::ToUInt32([IO.File]::ReadAllBytes($elf), 24); STM32_Programmer_CLI -c port=SWD mode=HOTPLUG ap=1 -halt -w $elf -v -coreReg MSP=0x34100000 $entry -run; exit $LASTEXITCODE"
+                "-NoProfile", "-ExecutionPolicy", "Bypass",
+                "-File", "${workspaceFolder}/.vscode/write-model-flash.ps1"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Appli: Run in SRAM via FSBL",
+            "dependsOn": ["Appli: Build", "FSBL: Build SRAM development"],
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile", "-ExecutionPolicy", "Bypass",
+                "-File", "${workspaceFolder}/.vscode/run-sram-via-fsbl.ps1"
             ],
             "problemMatcher": []
         }

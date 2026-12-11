@@ -9,7 +9,14 @@
         },
         {
             "name": "STM32_FSBL",
-            "compileCommands": "${workspaceFolder}/FSBL/build/compile_commands.json",
+            "compileCommands": "${workspaceFolder}/FSBL/build/SramDev/compile_commands.json",
+            "intelliSenseMode": "windows-msvc-x64",
+            "cStandard": "c17",
+            "cppStandard": "c++17"
+        },
+        {
+            "name": "STM32_FSBL",
+            "compileCommands": "${workspaceFolder}/FSBL/build/SramDev/compile_commands.json",
             "intelliSenseMode": "windows-msvc-x64",
             "cStandard": "c17",
             "cppStandard": "c++17"

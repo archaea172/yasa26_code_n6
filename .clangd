@@ -6,7 +6,7 @@ If:
 ---
 
 CompileFlags:
-  CompilationDatabase: FSBL/build
+  CompilationDatabase: FSBL/build/SramDev
 If:
   PathMatch: FSBL/.*
 
