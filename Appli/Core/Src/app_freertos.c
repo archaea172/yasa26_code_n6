@@ -513,6 +513,8 @@ void StartDynamixelTask(void *argument)
 {
   /* USER CODE BEGIN dynamixelTask */
   drive_init();
+  QueueSetHandle_t set = xQueueCreateSet(1 + 1);
+
   robot_vel_t request;
   /* Infinite loop */
   for(;;)
