@@ -14,6 +14,23 @@ static go_to_goal_parameters_t pursuit_parameters = {
 };
 
 
+void lidar_to_robot_center(
+    float32_t lidar_x, float32_t lidar_y, float32_t theta,
+    float32_t *robot_x, float32_t *robot_y
+)
+{
+    const float32_t c = arm_cos_f32(theta);
+    const float32_t s = arm_sin_f32(theta);
+    *robot_x = lidar_x - (c * LIDAR_X_M - s * LIDAR_Y_M);
+    *robot_y = lidar_y - (s * LIDAR_X_M + c * LIDAR_Y_M);
+}
+
+static float32_t angular_velocity(float32_t angle_diff)
+{
+    const float32_t limit = pursuit_parameters.vel_angle_max;
+    return MAX(MIN(pursuit_parameters.angle_gain * angle_diff, limit), -limit);
+}
+
 void calc_pose_to_goal(
     float32_t pose_x, float32_t pose_y, float32_t pose_theta,
     float32_t ref_x, float32_t ref_y,
@@ -40,5 +57,17 @@ void calc_pose_to_goal(
 
     const float32_t requested_speed = distance_diff * pursuit_parameters.distance_gain * arm_cos_f32(angle_diff);
     *vel_parallel = MIN(MAX(requested_speed, 0.0f), pursuit_parameters.vel_parallel_max);
-    *omega = MAX(MIN(pursuit_parameters.angle_gain * angle_diff, pursuit_parameters.vel_angle_max), -pursuit_parameters.vel_angle_max);
+    *omega = angular_velocity(angle_diff);
+}
+
+void calc_rotate(
+    float32_t pose_theta,
+    float32_t ref_theta,
+    float32_t * omega
+)
+{
+    const float32_t tolerance = 2.0f * PI / 180.0f;
+    const float32_t angle_diff = remainderf(ref_theta - pose_theta, 2.0f * PI);
+    *omega = isfinite(angle_diff) && fabsf(angle_diff) > tolerance
+        ? angular_velocity(angle_diff) : 0.0f;
 }

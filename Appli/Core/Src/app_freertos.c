@@ -71,6 +71,7 @@ enum PURSUIT_MODE
 {
   GOALTOGO,
   VL53,
+  ROTATE_IN_PLACE,
 };
 
 enum GRIPPER_MODE
@@ -111,8 +112,11 @@ static const Pose2D_t zero_odom = {0};
 
 volatile float32_t ref_x = 0.25;
 volatile float32_t ref_y = 0.25;
+volatile float32_t ref_theta = 0.0f; /* Absolute map heading [rad], CCW positive. */
 
-volatile Pose2D_t pose_monitor = {0};
+volatile Pose2D_t pose_monitor = {0}; /* Raw LiDAR pose. */
+volatile Pose2D_t robot_pose_monitor = {0};
+static volatile TickType_t last_pose_tick;
 
 static volatile struct {
   stai_return_code status;
@@ -202,6 +206,7 @@ const osMessageQueueAttr_t gripperQueue_attributes = {
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
+static void publish_robot_pose(Pose2D_t lidar_pose);
 static HAL_StatusTypeDef ld19_start_rx(void);
 static void vl53_encode_input(const vl53l5cx_msg_t *zone, int8_t *input);
 static float vl53_wheel_target_rad_s(int8_t quantized_speed);
@@ -429,8 +434,7 @@ void StartMclTask(void *argument)
       if (osMessageQueuePut(odomQueueHandle, &zero_odom, 0U, 0U) != osOK ||
           mcl_init(&particles, &pose) != HAL_OK)
         Error_Handler();
-      xQueueOverwrite((QueueHandle_t)poseQueueHandle, &pose);
-      pose_monitor = pose;
+      publish_robot_pose(pose);
     }
     else if (ld19_copy_latest_scan(&scan))
     {
@@ -457,8 +461,7 @@ void StartMclTask(void *argument)
       }
 
       pose = mcl_process(ranges, angles, rear_count, &particles, odom);
-      xQueueOverwrite((QueueHandle_t)poseQueueHandle, &pose);
-      pose_monitor = pose;
+      publish_robot_pose(pose);
 
       uint32_t end = HAL_GetTick();
 
@@ -561,7 +564,7 @@ void StartDynamixelTask(void *argument)
         }
         else if (CLOSE == gripper_open)
         {
-          gripper_send(0);
+          gripper_send(-10);
         }
       }
     }
@@ -579,9 +582,6 @@ void StartDynamixelTask(void *argument)
 void startOdomTask(void *argument)
 {
   /* USER CODE BEGIN odomTask */
-  /* LiDAR position from the wheel midpoint, with +X forward and +Y left. */
-  const float32_t lidar_x_m = -0.071503f;
-  const float32_t lidar_y_m = 0.02800f;
   robot_vel_t vel;
   Pose2D_t pose;
   if (xQueuePeek(odom_velocity_queue, &vel, portMAX_DELAY) != pdPASS ||
@@ -617,8 +617,8 @@ void startOdomTask(void *argument)
     const float32_t sin_mid = arm_sin_f32(mid_heading);
     /* Rotating the mounting offset adds a chord in the mid-heading frame. */
     const float32_t chord_factor = 2.0f * arm_sin_f32(half_turn);
-    const float32_t dx = distance - chord_factor * lidar_y_m;
-    const float32_t dy = chord_factor * lidar_x_m;
+    const float32_t dx = distance - chord_factor * LIDAR_Y_M;
+    const float32_t dy = chord_factor * LIDAR_X_M;
     delta.x += cos_mid * dx - sin_mid * dy;
     delta.y += sin_mid * dx + cos_mid * dy;
     delta.theta += turn;
@@ -651,18 +651,30 @@ void pathFollowTask(void *argument)
   {
     robot_vel_t request_vel = {0};
 
-    if (GOALTOGO == pursuit_mode)
+    const uint8_t mode = pursuit_mode;
+    if (GOALTOGO == mode || ROTATE_IN_PLACE == mode)
     {
-      if (xQueuePeek(poseQueueHandle, &robot_pose, 0) == pdPASS)
+      /* Stop if the 10 Hz pose stream stalls for three periods. */
+      const TickType_t pose_tick = last_pose_tick;
+      if (xQueuePeek(poseQueueHandle, &robot_pose, 0) == pdPASS &&
+          xTaskGetTickCount() - pose_tick < pdMS_TO_TICKS(300))
       {
-        calc_pose_to_goal(
-          robot_pose.x, robot_pose.y, robot_pose.theta,
-          ref_x, ref_y,
-          &request_vel.vel_parallel, &request_vel.omega
-        );
+        if (ROTATE_IN_PLACE == mode)
+        {
+          /* Zero linear speed at the wheel midpoint, even as the LiDAR moves. */
+          calc_rotate(robot_pose.theta, ref_theta, &request_vel.omega);
+        }
+        else
+        {
+          calc_pose_to_goal(
+            robot_pose.x, robot_pose.y, robot_pose.theta,
+            ref_x, ref_y,
+            &request_vel.vel_parallel, &request_vel.omega
+          );
+        }
       }
     }
-    else if (VL53 == pursuit_mode)
+    else if (VL53 == mode)
     {
       if (ai_init == STAI_SUCCESS && vl53l5cx_copy_latest_zone(&vl53_zone) &&
           vl53_zone.sequence != vl53_ai_monitor.frame)
@@ -709,6 +721,17 @@ void pathFollowTask(void *argument)
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+static void publish_robot_pose(Pose2D_t lidar_pose)
+{
+  Pose2D_t robot_pose = {.theta = lidar_pose.theta};
+  lidar_to_robot_center(lidar_pose.x, lidar_pose.y, lidar_pose.theta,
+                        &robot_pose.x, &robot_pose.y);
+  xQueueOverwrite((QueueHandle_t)poseQueueHandle, &robot_pose);
+  last_pose_tick = xTaskGetTickCount();
+  pose_monitor = lidar_pose;
+  robot_pose_monitor = robot_pose;
+}
+
 static float vl53_wheel_target_rad_s(int8_t quantized_speed)
 {
   _Static_assert(STAI_NETWORK_OUT_1_SIZE == 2 && STAI_NETWORK_OUT_1_SCALE_OFFSET_NUM == 1,
