@@ -54,8 +54,11 @@ void drive_send(float v_parallel_m_s, float omega_rad_s)
     dynamixel_sync_write_v1(ids, MOVING_SPEED_ADDR, data, 2U, 2U);
 }
 
-void gripper_send(float degree)
+void gripper_send(float degree, float speed_deg_s)
 {
-    if (!isfinite(degree)) return;
-    dynamixel_set_goal_position(GRIPPER_ID, pos_to_value(degree));
+    if (!isfinite(degree) || !isfinite(speed_deg_s) || speed_deg_s <= 0.0f) return;
+    uint16_t speed = vel_to_value(speed_deg_s);
+    /* Joint mode treats a zero register value as maximum speed. */
+    if (speed == 0U) speed = 1U;
+    dynamixel_set_position_and_velocity(GRIPPER_ID, pos_to_value(degree), speed);
 }

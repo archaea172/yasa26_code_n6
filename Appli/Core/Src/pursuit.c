@@ -31,7 +31,7 @@ static float32_t angular_velocity(float32_t angle_diff)
     return MAX(MIN(pursuit_parameters.angle_gain * angle_diff, limit), -limit);
 }
 
-void calc_pose_to_goal(
+bool calc_pose_to_goal(
     float32_t pose_x, float32_t pose_y, float32_t pose_theta,
     float32_t ref_x, float32_t ref_y,
     float32_t * vel_parallel, float32_t * omega
@@ -45,7 +45,7 @@ void calc_pose_to_goal(
     {
         *vel_parallel = 0.0f;
         *omega = 0.0f;
-        return;
+        return true;
     }
 
     float32_t distance_diff;
@@ -58,16 +58,18 @@ void calc_pose_to_goal(
     const float32_t requested_speed = distance_diff * pursuit_parameters.distance_gain * arm_cos_f32(angle_diff);
     *vel_parallel = MIN(MAX(requested_speed, 0.0f), pursuit_parameters.vel_parallel_max);
     *omega = angular_velocity(angle_diff);
+    return false;
 }
 
-void calc_rotate(
+bool calc_rotate(
     float32_t pose_theta,
     float32_t ref_theta,
     float32_t * omega
 )
 {
-    const float32_t tolerance = 2.0f * PI / 180.0f;
+    const float32_t tolerance = 5.0f * PI / 180.0f;
     const float32_t angle_diff = remainderf(ref_theta - pose_theta, 2.0f * PI);
     *omega = isfinite(angle_diff) && fabsf(angle_diff) > tolerance
         ? angular_velocity(angle_diff) : 0.0f;
+    return isfinite(angle_diff) && fabsf(angle_diff) <= tolerance;
 }

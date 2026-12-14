@@ -70,6 +70,9 @@ extern TIM_HandleTypeDef htim6;
 /* USER CODE BEGIN EV */
 extern StreamBufferHandle_t ld19_stream;
 extern volatile uint32_t ld19_rx_errors;
+volatile uint32_t ld19_uart_errors;
+volatile uint32_t ld19_uart_error_flags;
+volatile uint32_t ld19_stream_overflows;
 extern uint8_t ld19_dma_rx[LD19_DMA_SIZE];
 /* USER CODE END EV */
 
@@ -339,6 +342,8 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
   if (huart == &huart8)
   {
+    ld19_uart_error_flags |= huart->ErrorCode;
+    ++ld19_uart_errors;
     ++ld19_rx_errors;
     return;
   }
@@ -352,7 +357,10 @@ static void ld19_copy_half_from_isr(const uint8_t *src)
 {
   BaseType_t wake = pdFALSE;
   if (xStreamBufferSendFromISR(ld19_stream, src, LD19_DMA_HALF, &wake) != LD19_DMA_HALF)
+  {
+    ++ld19_stream_overflows;
     ++ld19_rx_errors;
+  }
   portYIELD_FROM_ISR(wake);
 }
 

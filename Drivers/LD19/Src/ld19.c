@@ -94,6 +94,14 @@ static ld19_scan_state_t ld19_append_packet(ld19_parser_t *parser,
         return SCAN_NEED_MORE;
     }
 
+    /* Keep good packets across short outages, but never bridge a large gap. */
+    if (parser->have_previous_angle) {
+        double gap = packet->first_degree - parser->previous_angle;
+        if (gap < -180.0)
+            gap += 360.0;
+        if (gap < -1.0 || gap > 90.0)
+            ld19_discard_scan(parser, current);
+    }
     double step = span / (LD19_POINTS_PER_PACKET - 1u);
     ld19_scan_state_t state = SCAN_NEED_MORE;
     for (size_t i = 0; i < LD19_POINTS_PER_PACKET; ++i) {
@@ -148,6 +156,6 @@ ld19_scan_state_t ld19_byte_parse(ld19_parser_t *parser, uint8_t byte,
     }
 
     ld19_keep_frame_suffix(parser);
-    ld19_discard_scan(parser, current);
+    /* Resynchronize on the next CRC-valid packet without losing the revolution. */
     return SCAN_NEED_MORE;
 }

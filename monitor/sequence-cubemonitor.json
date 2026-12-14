@@ -1,0 +1,232 @@
+[
+  {
+    "id": "7365713236000000",
+    "type": "tab",
+    "label": "シーケンス監視",
+    "disabled": false,
+    "info": "読み取り専用。Probe In と Probe Out に同じ ST-LINK を選び Deploy。取得開始は監視だけを開始し、走行開始には基板の USER ボタンを使用します。取得終了で車体は停止しません。再リンク時は Release ELF のアドレスを照合してください。AI 判定は出力2のゼロ点 20 を使用。"
+  },
+  {
+    "id": "7365713236000001",
+    "type": "ui_tab",
+    "name": "シーケンス監視",
+    "icon": "dashboard",
+    "order": 7
+  },
+  {
+    "id": "7365713236000002",
+    "type": "ui_group",
+    "name": "走行状態",
+    "tab": "7365713236000001",
+    "order": 1,
+    "disp": true,
+    "width": "9",
+    "collapse": false
+  },
+  {
+    "id": "7365713236000003",
+    "type": "ui_button",
+    "z": "7365713236000000",
+    "name": "",
+    "group": "7365713236000002",
+    "order": 1,
+    "width": 5,
+    "height": 1,
+    "passthru": false,
+    "label": "取得開始",
+    "tooltip": "状態の読み取りを開始",
+    "color": "",
+    "bgcolor": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "start",
+    "topicType": "str",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "7365713236000008",
+        "7365713236000005"
+      ]
+    ]
+  },
+  {
+    "id": "7365713236000004",
+    "type": "ui_button",
+    "z": "7365713236000000",
+    "name": "",
+    "group": "7365713236000002",
+    "order": 2,
+    "width": 4,
+    "height": 1,
+    "passthru": false,
+    "label": "取得終了",
+    "tooltip": "状態の読み取りのみ終了",
+    "color": "",
+    "bgcolor": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "stop",
+    "topicType": "str",
+    "x": 130,
+    "y": 160,
+    "wires": [
+      [
+        "7365713236000008",
+        "7365713236000005"
+      ]
+    ]
+  },
+  {
+    "id": "7365713236000005",
+    "type": "variables",
+    "z": "7365713236000000",
+    "groupname": "シーケンス状態",
+    "accesspoint": 1,
+    "execonfig": "",
+    "variablelist": [
+      {
+        "name": "seq_state",
+        "address": "0x34092240",
+        "type": "1"
+      },
+      {
+        "name": "pursuit_mode",
+        "address": "0x34080014",
+        "type": "1"
+      },
+      {
+        "name": "robot_pose_monitor.x",
+        "address": "0x3409225c",
+        "type": "9"
+      },
+      {
+        "name": "robot_pose_monitor.y",
+        "address": "0x34092260",
+        "type": "9"
+      },
+      {
+        "name": "robot_pose_monitor.theta",
+        "address": "0x34092264",
+        "type": "9"
+      },
+      {
+        "name": "ref_x",
+        "address": "0x34080010",
+        "type": "9"
+      },
+      {
+        "name": "ref_y",
+        "address": "0x3408000c",
+        "type": "9"
+      },
+      {
+        "name": "ref_theta",
+        "address": "0x34092274",
+        "type": "9"
+      },
+      {
+        "name": "last_pose_tick",
+        "address": "0x34092258",
+        "type": "5"
+      },
+      {
+        "name": "xTickCount",
+        "address": "0x3408077c",
+        "type": "5"
+      },
+      {
+        "name": "vl53_ai_monitor.frame",
+        "address": "0x34092248",
+        "type": "5"
+      },
+      {
+        "name": "vl53_ai_monitor.output2[0]",
+        "address": "0x34092256",
+        "type": "2"
+      },
+      {
+        "name": "vl53_ai_monitor.status",
+        "address": "0x34092244",
+        "type": "5"
+      }
+    ],
+    "mode": "direct",
+    "frequencyType": "custom",
+    "frequency": "10",
+    "triggerstartmode": "manual",
+    "openStatus": false,
+    "lastImportedTime": -1,
+    "x": 390,
+    "y": 100,
+    "wires": [
+      [
+        "7365713236000006"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "7365713236000006",
+    "type": "acquisition out",
+    "z": "7365713236000000",
+    "name": "状態 Probe Out",
+    "probeconfig": "",
+    "x": 680,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "7365713236000007",
+    "type": "acquisition in",
+    "z": "7365713236000000",
+    "name": "状態 Probe In",
+    "probeconfig": "",
+    "x": 140,
+    "y": 260,
+    "wires": [
+      [
+        "7365713236000008"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "7365713236000008",
+    "type": "function",
+    "z": "7365713236000000",
+    "name": "工程と走行状態を表示",
+    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    const active = msg.topic === \"start\";\n    context.set(\"active\", active);\n    context.set(\"last\", null);\n    return {payload:{active, notice:active ? \"データを待っています\" : \"取得終了\"}};\n}\nconst f = msg.payload;\nif (!context.get(\"active\") || f?.groupname !== \"シーケンス状態\") return null;\nconst i = f.data?.[0]?.length - 1;\nif (!(i >= 0) || f.data.length !== 13) return null;\nconst values = f.data.map(c => c?.[i]?.y);\nconst [s,m,x,y,t,rx,ry,rt,poseTick,tick,frame,raw,status] = values;\nconst names = [\"スタート待ち\",\"グリッパーを閉じる\",\"黄色ゴールへ移動\",\"180° に回転\",\"初回の開放位置へ移動\",\"グリッパーを開く\",\"ボール地点 1 へ移動\",\"ボール地点 2 へ移動\",\"-10° に回転\",\"VL53 で追従\",\"第 1 区画へ戻る\",\"ボール地点 2 へ戻る\",\"ボール地点 1 へ戻る\",\"黄色ゴールへ戻る\",\"180° に回転\",\"グリッパーを開く\"];\nconst modes = [\"目標へ移動\",\"VL53 追従\",\"その場回転\",\"停止\"];\nif (!Number.isInteger(s) || !names[s] || !Number.isInteger(m) || !modes[m] || !Number.isFinite(tick))\n    return {payload:{active:true,notice:\"状態値が不正です。ELF のアドレスを確認してください\"}};\nconst prev = context.get(\"last\");\nconst now = Date.now();\nconst same = prev && prev.s === s && ((tick-prev.tick)>>>0) < 60000;\nconst start = same ? prev.start : tick;\nconst frameAt = same && prev.frame === frame ? prev.frameAt : now;\ncontext.set(\"last\",{s,tick,start,frame,frameAt});\nconst age = (tick-poseTick)>>>0;\nconst valid = [x,y,t,poseTick].every(Number.isFinite) && poseTick !== 0 && age < 300;\nconst deg = a => a * 180 / Math.PI;\nconst pos = (a,b) => a.toFixed(3)+\" / \"+b.toFixed(3)+\" m\";\nlet goal = \"—\", delta = \"—\";\nif (m === 0 && Number.isFinite(rx) && Number.isFinite(ry)) {\n    goal = pos(rx,ry);\n    if (valid) delta = (100*Math.hypot(rx-x,ry-y)).toFixed(1)+\" cm\";\n} else if (m === 2 && Number.isFinite(rt)) {\n    goal = deg(rt).toFixed(1)+\"°\";\n    if (valid) delta = Math.abs(deg(Math.atan2(Math.sin(rt-t),Math.cos(rt-t)))).toFixed(1)+\"°\";\n} else if (m === 1) goal = \"CLOSE を 1 秒維持\";\nconst signed = raw > 127 ? raw-256 : raw;\nlet grip = s===0 ? \"開く\" : s<=4 ? \"閉じる\" : s<=8 || s>=15 ? \"開く\" : \"閉じたまま\";\nif (s===9) grip = status!==0 ? \"推論エラー\" : !frame || !Number.isFinite(raw) ? \"判定待ち\" : now-frameAt>=300 ? \"更新停止\" : signed > 20 ? \"閉じる\" : \"開く\";\nreturn {payload:{\n    active:true, s, name:names[s], next:names[s+1] || names[6], mode:modes[m], grip,\n    phase:s===0?\"待機\":s<6?\"初回搬送\":s<9?\"往路\":s===9?\"回収\":\"復路\",\n    elapsed:(((tick-start)>>>0)/1000).toFixed(1),\n    pose:valid?pos(x,y):\"—\", heading:valid?deg(t).toFixed(1)+\"°\":\"—\", valid,\n    warning:valid?\"\":poseTick?\"自己位置の更新が停止中\":\"自己位置の取得待ち\",\n    goal,delta,steps:names.map((name,id)=>({name,id}))\n}};",
+    "outputs": 1,
+    "x": 410,
+    "y": 260,
+    "wires": [
+      [
+        "7365713236000009"
+      ]
+    ],
+    "initialize": "context.set(\"active\",false); context.set(\"last\",null);"
+  },
+  {
+    "id": "7365713236000009",
+    "type": "ui_template",
+    "z": "7365713236000000",
+    "group": "7365713236000002",
+    "name": "シーケンス監視",
+    "order": 3,
+    "width": 9,
+    "height": 12,
+    "format": "<style>\n.sq26{font:14px/1.45 \"Yu Gothic UI\",Meiryo,sans-serif;color:#192f43;background:#f3f6f9;border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}\n.sq26 *{box-sizing:border-box}\n.sq26 header{background:#12324a;color:white;padding:15px 17px}\n.sq26 .line{display:flex;align-items:center;justify-content:space-between;gap:6px}\n.sq26 .phase{color:#85ebd4;font-weight:700;letter-spacing:.06em}\n.sq26 .title{font-size:22px;font-weight:700;margin:7px 0}\n.sq26 .small{font-size:12px;color:#ccdeed}\n.sq26 .warn{background:#fff0cf;color:#804400;padding:7px 14px;font-weight:bold}\n.sq26 .metrics{display:grid;grid-template-columns:58% 42%;gap:1px;background:#dbe4eb}\n.sq26 .metrics div{padding:8px 12px;background:white}\n.sq26 .metrics span{display:block;color:#536979;font-size:12px}\n.sq26 .metrics b{font-size:15px}\n.sq26 .route{padding:12px}\n.sq26 .steps{display:grid;grid-template-rows:repeat(8,auto);grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:3px 5px;margin-top:7px}\n.sq26 .row{display:flex;align-items:center;padding:5px 4px;gap:5px;border-radius:5px;font-size:12px;color:#465c6e}\n.sq26 .row i{font:normal 11px/19px monospace;text-align:center;background:#e1e8ee;border-radius:50%;min-width:19px}\n.sq26 .past i{color:#086351;background:#ccebe3}\n.sq26 .current{background:#09685f;color:white;font-weight:bold}\n.sq26 .current i{background:white;color:#09685f}\n.sq26 .empty{text-align:center;padding:48px 12px;color:#536979}\n.sq26 footer{font-size:11px;color:#526776;padding:0 13px 12px}\n</style>\n<div class=\"sq26\">\n <div class=\"empty\" ng-if=\"lost || !msg.payload.name\">{{lost ? '通信が途絶えました。接続を確認してください' : (msg.payload.notice || '「取得開始」で状態を表示します')}}</div>\n <div ng-if=\"!lost && msg.payload.name\">\n  <header>\n   <div class=\"line\"><span class=\"phase\">{{msg.payload.phase}}　SEQ {{msg.payload.s}} / 15</span><span class=\"small\">観測 {{msg.payload.elapsed}} 秒</span></div>\n   <div class=\"title\">{{msg.payload.name}}</div>\n   <div class=\"small\">{{msg.payload.s===0 ? '基板の USER ボタンで開始' : '次へ　'+msg.payload.next}}</div>\n  </header>\n  <div class=\"warn\" ng-if=\"msg.payload.warning\">{{msg.payload.warning}}</div>\n  <div class=\"metrics\">\n   <div><span>走行モード</span><b>{{msg.payload.mode}}</b></div>\n   <div><span>{{msg.payload.s===9?'グリッパー AI 判定':'グリッパー指令'}}</span><b>{{msg.payload.grip}}</b></div>\n   <div><span>車体中心 X / Y</span><b>{{msg.payload.pose}}</b></div>\n   <div><span>現在方位</span><b>{{msg.payload.heading}}</b></div>\n   <div><span>目標 X / Y・方位・条件</span><b>{{msg.payload.goal}}</b></div>\n   <div><span>残り距離・角度</span><b>{{msg.payload.delta}}</b></div>\n  </div>\n  <div class=\"route\">\n   <b>進行状況</b>\n   <div class=\"steps\"><div ng-repeat=\"step in msg.payload.steps track by step.id\" class=\"row\" ng-class=\"{past:step.id<msg.payload.s,current:step.id===msg.payload.s}\"><i>{{step.id &lt; msg.payload.s ? '✓' : step.id}}</i>{{step.name}}</div></div>\n  </div>\n  <footer>グリッパーは指令・推論値を表示します。実測位置は取得していません。</footer>\n </div>\n</div>\n<script>\n(function(scope){\n let timer;\n scope.$watch('msg',function(msg){\n   clearTimeout(timer);\n   scope.lost=false;\n   if(msg && msg.payload && msg.payload.active)\n     timer=setTimeout(function(){scope.$evalAsync(function(){scope.lost=true;});},1500);\n });\n scope.$on('$destroy',function(){clearTimeout(timer);});\n})(scope);\n</script>",
+    "templateScope": "local",
+    "fwdInMessages": false,
+    "resendOnRefresh": false,
+    "x": 690,
+    "y": 260,
+    "wires": [
+      []
+    ],
+    "storeOutMessages": false
+  }
+]

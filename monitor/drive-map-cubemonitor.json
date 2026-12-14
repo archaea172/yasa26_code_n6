@@ -4,7 +4,7 @@
     "type": "tab",
     "label": "走行モニター",
     "disabled": false,
-    "info": "Probe In と Probe Out に同じ ST-LINK を設定し、variables のアドレスと並びを実機の Appli ELF に合わせて Deploy します。取得開始後、地図をクリックすると目標座標が X・Y 欄に入ります。値を編集し、「移動」を押すと ref_x と ref_y に目標位置（m）を書き込みます。緑の円は実機から読み戻した目標位置です。取得終了で地図からの書き込みも終了します。"
+    "info": "赤矢印は機体中心と向き、橙点はLD19の位置、青点はLD19の全周点群（16点ごと）です。Probe In と Probe Out に同じ ST-LINK を設定し、variables のアドレスと並びを実機の Appli ELF に合わせて Deploy します。取得開始後、地図をクリックすると目標座標が X・Y 欄に入ります。値を編集し、「移動」を押すと ref_x と ref_y に目標位置（m）を書き込みます。緑の円は実機から読み戻した目標位置です。取得終了で地図からの書き込みも終了します。"
   },
   {
     "id": "64726d6170000002",
@@ -90,18 +90,18 @@
     "execonfig": "",
     "variablelist": [
       {
-        "name": "pose_monitor.x",
-        "address": "0x3409112c",
+        "name": "robot_pose_monitor.x",
+        "address": "0x3409225c",
         "type": "9"
       },
       {
-        "name": "pose_monitor.y",
-        "address": "0x34091130",
+        "name": "robot_pose_monitor.y",
+        "address": "0x34092260",
         "type": "9"
       },
       {
-        "name": "pose_monitor.theta",
-        "address": "0x34091134",
+        "name": "robot_pose_monitor.theta",
+        "address": "0x34092264",
         "type": "9"
       },
       {
@@ -113,6 +113,36 @@
         "name": "ref_y",
         "address": "0x3408000c",
         "type": "9"
+      },
+      {
+        "name": "pose_monitor.x",
+        "address": "0x34092268",
+        "type": "9"
+      },
+      {
+        "name": "pose_monitor.y",
+        "address": "0x3409226c",
+        "type": "9"
+      },
+      {
+        "name": "last_pose_tick",
+        "address": "0x34092258",
+        "type": "5"
+      },
+      {
+        "name": "xTickCount",
+        "address": "0x3408077c",
+        "type": "5"
+      },
+      {
+        "name": "vl53_ai_monitor.frame",
+        "address": "0x34092248",
+        "type": "5"
+      },
+      {
+        "name": "pursuit_mode",
+        "address": "0x34080014",
+        "type": "1"
       }
     ],
     "mode": "direct",
@@ -141,647 +171,647 @@
     "variablelist": [
       {
         "name": "count",
-        "address": "0x3408d0fc",
+        "address": "0x3408e208",
         "type": "5"
       },
       {
         "name": "mm0",
-        "address": "0x3408b0fc",
+        "address": "0x3408c208",
         "type": "3"
       },
       {
         "name": "deg0",
-        "address": "0x3408b100",
+        "address": "0x3408c20c",
         "type": "9"
       },
       {
         "name": "mm16",
-        "address": "0x3408b17c",
+        "address": "0x3408c288",
         "type": "3"
       },
       {
         "name": "deg16",
-        "address": "0x3408b180",
+        "address": "0x3408c28c",
         "type": "9"
       },
       {
         "name": "mm32",
-        "address": "0x3408b1fc",
+        "address": "0x3408c308",
         "type": "3"
       },
       {
         "name": "deg32",
-        "address": "0x3408b200",
+        "address": "0x3408c30c",
         "type": "9"
       },
       {
         "name": "mm48",
-        "address": "0x3408b27c",
+        "address": "0x3408c388",
         "type": "3"
       },
       {
         "name": "deg48",
-        "address": "0x3408b280",
+        "address": "0x3408c38c",
         "type": "9"
       },
       {
         "name": "mm64",
-        "address": "0x3408b2fc",
+        "address": "0x3408c408",
         "type": "3"
       },
       {
         "name": "deg64",
-        "address": "0x3408b300",
+        "address": "0x3408c40c",
         "type": "9"
       },
       {
         "name": "mm80",
-        "address": "0x3408b37c",
+        "address": "0x3408c488",
         "type": "3"
       },
       {
         "name": "deg80",
-        "address": "0x3408b380",
+        "address": "0x3408c48c",
         "type": "9"
       },
       {
         "name": "mm96",
-        "address": "0x3408b3fc",
+        "address": "0x3408c508",
         "type": "3"
       },
       {
         "name": "deg96",
-        "address": "0x3408b400",
+        "address": "0x3408c50c",
         "type": "9"
       },
       {
         "name": "mm112",
-        "address": "0x3408b47c",
+        "address": "0x3408c588",
         "type": "3"
       },
       {
         "name": "deg112",
-        "address": "0x3408b480",
+        "address": "0x3408c58c",
         "type": "9"
       },
       {
         "name": "mm128",
-        "address": "0x3408b4fc",
+        "address": "0x3408c608",
         "type": "3"
       },
       {
         "name": "deg128",
-        "address": "0x3408b500",
+        "address": "0x3408c60c",
         "type": "9"
       },
       {
         "name": "mm144",
-        "address": "0x3408b57c",
+        "address": "0x3408c688",
         "type": "3"
       },
       {
         "name": "deg144",
-        "address": "0x3408b580",
+        "address": "0x3408c68c",
         "type": "9"
       },
       {
         "name": "mm160",
-        "address": "0x3408b5fc",
+        "address": "0x3408c708",
         "type": "3"
       },
       {
         "name": "deg160",
-        "address": "0x3408b600",
+        "address": "0x3408c70c",
         "type": "9"
       },
       {
         "name": "mm176",
-        "address": "0x3408b67c",
+        "address": "0x3408c788",
         "type": "3"
       },
       {
         "name": "deg176",
-        "address": "0x3408b680",
+        "address": "0x3408c78c",
         "type": "9"
       },
       {
         "name": "mm192",
-        "address": "0x3408b6fc",
+        "address": "0x3408c808",
         "type": "3"
       },
       {
         "name": "deg192",
-        "address": "0x3408b700",
+        "address": "0x3408c80c",
         "type": "9"
       },
       {
         "name": "mm208",
-        "address": "0x3408b77c",
+        "address": "0x3408c888",
         "type": "3"
       },
       {
         "name": "deg208",
-        "address": "0x3408b780",
+        "address": "0x3408c88c",
         "type": "9"
       },
       {
         "name": "mm224",
-        "address": "0x3408b7fc",
+        "address": "0x3408c908",
         "type": "3"
       },
       {
         "name": "deg224",
-        "address": "0x3408b800",
+        "address": "0x3408c90c",
         "type": "9"
       },
       {
         "name": "mm240",
-        "address": "0x3408b87c",
+        "address": "0x3408c988",
         "type": "3"
       },
       {
         "name": "deg240",
-        "address": "0x3408b880",
+        "address": "0x3408c98c",
         "type": "9"
       },
       {
         "name": "mm256",
-        "address": "0x3408b8fc",
+        "address": "0x3408ca08",
         "type": "3"
       },
       {
         "name": "deg256",
-        "address": "0x3408b900",
+        "address": "0x3408ca0c",
         "type": "9"
       },
       {
         "name": "mm272",
-        "address": "0x3408b97c",
+        "address": "0x3408ca88",
         "type": "3"
       },
       {
         "name": "deg272",
-        "address": "0x3408b980",
+        "address": "0x3408ca8c",
         "type": "9"
       },
       {
         "name": "mm288",
-        "address": "0x3408b9fc",
+        "address": "0x3408cb08",
         "type": "3"
       },
       {
         "name": "deg288",
-        "address": "0x3408ba00",
+        "address": "0x3408cb0c",
         "type": "9"
       },
       {
         "name": "mm304",
-        "address": "0x3408ba7c",
+        "address": "0x3408cb88",
         "type": "3"
       },
       {
         "name": "deg304",
-        "address": "0x3408ba80",
+        "address": "0x3408cb8c",
         "type": "9"
       },
       {
         "name": "mm320",
-        "address": "0x3408bafc",
+        "address": "0x3408cc08",
         "type": "3"
       },
       {
         "name": "deg320",
-        "address": "0x3408bb00",
+        "address": "0x3408cc0c",
         "type": "9"
       },
       {
         "name": "mm336",
-        "address": "0x3408bb7c",
+        "address": "0x3408cc88",
         "type": "3"
       },
       {
         "name": "deg336",
-        "address": "0x3408bb80",
+        "address": "0x3408cc8c",
         "type": "9"
       },
       {
         "name": "mm352",
-        "address": "0x3408bbfc",
+        "address": "0x3408cd08",
         "type": "3"
       },
       {
         "name": "deg352",
-        "address": "0x3408bc00",
+        "address": "0x3408cd0c",
         "type": "9"
       },
       {
         "name": "mm368",
-        "address": "0x3408bc7c",
+        "address": "0x3408cd88",
         "type": "3"
       },
       {
         "name": "deg368",
-        "address": "0x3408bc80",
+        "address": "0x3408cd8c",
         "type": "9"
       },
       {
         "name": "mm384",
-        "address": "0x3408bcfc",
+        "address": "0x3408ce08",
         "type": "3"
       },
       {
         "name": "deg384",
-        "address": "0x3408bd00",
+        "address": "0x3408ce0c",
         "type": "9"
       },
       {
         "name": "mm400",
-        "address": "0x3408bd7c",
+        "address": "0x3408ce88",
         "type": "3"
       },
       {
         "name": "deg400",
-        "address": "0x3408bd80",
+        "address": "0x3408ce8c",
         "type": "9"
       },
       {
         "name": "mm416",
-        "address": "0x3408bdfc",
+        "address": "0x3408cf08",
         "type": "3"
       },
       {
         "name": "deg416",
-        "address": "0x3408be00",
+        "address": "0x3408cf0c",
         "type": "9"
       },
       {
         "name": "mm432",
-        "address": "0x3408be7c",
+        "address": "0x3408cf88",
         "type": "3"
       },
       {
         "name": "deg432",
-        "address": "0x3408be80",
+        "address": "0x3408cf8c",
         "type": "9"
       },
       {
         "name": "mm448",
-        "address": "0x3408befc",
+        "address": "0x3408d008",
         "type": "3"
       },
       {
         "name": "deg448",
-        "address": "0x3408bf00",
+        "address": "0x3408d00c",
         "type": "9"
       },
       {
         "name": "mm464",
-        "address": "0x3408bf7c",
+        "address": "0x3408d088",
         "type": "3"
       },
       {
         "name": "deg464",
-        "address": "0x3408bf80",
+        "address": "0x3408d08c",
         "type": "9"
       },
       {
         "name": "mm480",
-        "address": "0x3408bffc",
+        "address": "0x3408d108",
         "type": "3"
       },
       {
         "name": "deg480",
-        "address": "0x3408c000",
+        "address": "0x3408d10c",
         "type": "9"
       },
       {
         "name": "mm496",
-        "address": "0x3408c07c",
+        "address": "0x3408d188",
         "type": "3"
       },
       {
         "name": "deg496",
-        "address": "0x3408c080",
+        "address": "0x3408d18c",
         "type": "9"
       },
       {
         "name": "mm512",
-        "address": "0x3408c0fc",
+        "address": "0x3408d208",
         "type": "3"
       },
       {
         "name": "deg512",
-        "address": "0x3408c100",
+        "address": "0x3408d20c",
         "type": "9"
       },
       {
         "name": "mm528",
-        "address": "0x3408c17c",
+        "address": "0x3408d288",
         "type": "3"
       },
       {
         "name": "deg528",
-        "address": "0x3408c180",
+        "address": "0x3408d28c",
         "type": "9"
       },
       {
         "name": "mm544",
-        "address": "0x3408c1fc",
+        "address": "0x3408d308",
         "type": "3"
       },
       {
         "name": "deg544",
-        "address": "0x3408c200",
+        "address": "0x3408d30c",
         "type": "9"
       },
       {
         "name": "mm560",
-        "address": "0x3408c27c",
+        "address": "0x3408d388",
         "type": "3"
       },
       {
         "name": "deg560",
-        "address": "0x3408c280",
+        "address": "0x3408d38c",
         "type": "9"
       },
       {
         "name": "mm576",
-        "address": "0x3408c2fc",
+        "address": "0x3408d408",
         "type": "3"
       },
       {
         "name": "deg576",
-        "address": "0x3408c300",
+        "address": "0x3408d40c",
         "type": "9"
       },
       {
         "name": "mm592",
-        "address": "0x3408c37c",
+        "address": "0x3408d488",
         "type": "3"
       },
       {
         "name": "deg592",
-        "address": "0x3408c380",
+        "address": "0x3408d48c",
         "type": "9"
       },
       {
         "name": "mm608",
-        "address": "0x3408c3fc",
+        "address": "0x3408d508",
         "type": "3"
       },
       {
         "name": "deg608",
-        "address": "0x3408c400",
+        "address": "0x3408d50c",
         "type": "9"
       },
       {
         "name": "mm624",
-        "address": "0x3408c47c",
+        "address": "0x3408d588",
         "type": "3"
       },
       {
         "name": "deg624",
-        "address": "0x3408c480",
+        "address": "0x3408d58c",
         "type": "9"
       },
       {
         "name": "mm640",
-        "address": "0x3408c4fc",
+        "address": "0x3408d608",
         "type": "3"
       },
       {
         "name": "deg640",
-        "address": "0x3408c500",
+        "address": "0x3408d60c",
         "type": "9"
       },
       {
         "name": "mm656",
-        "address": "0x3408c57c",
+        "address": "0x3408d688",
         "type": "3"
       },
       {
         "name": "deg656",
-        "address": "0x3408c580",
+        "address": "0x3408d68c",
         "type": "9"
       },
       {
         "name": "mm672",
-        "address": "0x3408c5fc",
+        "address": "0x3408d708",
         "type": "3"
       },
       {
         "name": "deg672",
-        "address": "0x3408c600",
+        "address": "0x3408d70c",
         "type": "9"
       },
       {
         "name": "mm688",
-        "address": "0x3408c67c",
+        "address": "0x3408d788",
         "type": "3"
       },
       {
         "name": "deg688",
-        "address": "0x3408c680",
+        "address": "0x3408d78c",
         "type": "9"
       },
       {
         "name": "mm704",
-        "address": "0x3408c6fc",
+        "address": "0x3408d808",
         "type": "3"
       },
       {
         "name": "deg704",
-        "address": "0x3408c700",
+        "address": "0x3408d80c",
         "type": "9"
       },
       {
         "name": "mm720",
-        "address": "0x3408c77c",
+        "address": "0x3408d888",
         "type": "3"
       },
       {
         "name": "deg720",
-        "address": "0x3408c780",
+        "address": "0x3408d88c",
         "type": "9"
       },
       {
         "name": "mm736",
-        "address": "0x3408c7fc",
+        "address": "0x3408d908",
         "type": "3"
       },
       {
         "name": "deg736",
-        "address": "0x3408c800",
+        "address": "0x3408d90c",
         "type": "9"
       },
       {
         "name": "mm752",
-        "address": "0x3408c87c",
+        "address": "0x3408d988",
         "type": "3"
       },
       {
         "name": "deg752",
-        "address": "0x3408c880",
+        "address": "0x3408d98c",
         "type": "9"
       },
       {
         "name": "mm768",
-        "address": "0x3408c8fc",
+        "address": "0x3408da08",
         "type": "3"
       },
       {
         "name": "deg768",
-        "address": "0x3408c900",
+        "address": "0x3408da0c",
         "type": "9"
       },
       {
         "name": "mm784",
-        "address": "0x3408c97c",
+        "address": "0x3408da88",
         "type": "3"
       },
       {
         "name": "deg784",
-        "address": "0x3408c980",
+        "address": "0x3408da8c",
         "type": "9"
       },
       {
         "name": "mm800",
-        "address": "0x3408c9fc",
+        "address": "0x3408db08",
         "type": "3"
       },
       {
         "name": "deg800",
-        "address": "0x3408ca00",
+        "address": "0x3408db0c",
         "type": "9"
       },
       {
         "name": "mm816",
-        "address": "0x3408ca7c",
+        "address": "0x3408db88",
         "type": "3"
       },
       {
         "name": "deg816",
-        "address": "0x3408ca80",
+        "address": "0x3408db8c",
         "type": "9"
       },
       {
         "name": "mm832",
-        "address": "0x3408cafc",
+        "address": "0x3408dc08",
         "type": "3"
       },
       {
         "name": "deg832",
-        "address": "0x3408cb00",
+        "address": "0x3408dc0c",
         "type": "9"
       },
       {
         "name": "mm848",
-        "address": "0x3408cb7c",
+        "address": "0x3408dc88",
         "type": "3"
       },
       {
         "name": "deg848",
-        "address": "0x3408cb80",
+        "address": "0x3408dc8c",
         "type": "9"
       },
       {
         "name": "mm864",
-        "address": "0x3408cbfc",
+        "address": "0x3408dd08",
         "type": "3"
       },
       {
         "name": "deg864",
-        "address": "0x3408cc00",
+        "address": "0x3408dd0c",
         "type": "9"
       },
       {
         "name": "mm880",
-        "address": "0x3408cc7c",
+        "address": "0x3408dd88",
         "type": "3"
       },
       {
         "name": "deg880",
-        "address": "0x3408cc80",
+        "address": "0x3408dd8c",
         "type": "9"
       },
       {
         "name": "mm896",
-        "address": "0x3408ccfc",
+        "address": "0x3408de08",
         "type": "3"
       },
       {
         "name": "deg896",
-        "address": "0x3408cd00",
+        "address": "0x3408de0c",
         "type": "9"
       },
       {
         "name": "mm912",
-        "address": "0x3408cd7c",
+        "address": "0x3408de88",
         "type": "3"
       },
       {
         "name": "deg912",
-        "address": "0x3408cd80",
+        "address": "0x3408de8c",
         "type": "9"
       },
       {
         "name": "mm928",
-        "address": "0x3408cdfc",
+        "address": "0x3408df08",
         "type": "3"
       },
       {
         "name": "deg928",
-        "address": "0x3408ce00",
+        "address": "0x3408df0c",
         "type": "9"
       },
       {
         "name": "mm944",
-        "address": "0x3408ce7c",
+        "address": "0x3408df88",
         "type": "3"
       },
       {
         "name": "deg944",
-        "address": "0x3408ce80",
+        "address": "0x3408df8c",
         "type": "9"
       },
       {
         "name": "mm960",
-        "address": "0x3408cefc",
+        "address": "0x3408e008",
         "type": "3"
       },
       {
         "name": "deg960",
-        "address": "0x3408cf00",
+        "address": "0x3408e00c",
         "type": "9"
       },
       {
         "name": "mm976",
-        "address": "0x3408cf7c",
+        "address": "0x3408e088",
         "type": "3"
       },
       {
         "name": "deg976",
-        "address": "0x3408cf80",
+        "address": "0x3408e08c",
         "type": "9"
       },
       {
         "name": "mm992",
-        "address": "0x3408cffc",
+        "address": "0x3408e108",
         "type": "3"
       },
       {
         "name": "deg992",
-        "address": "0x3408d000",
+        "address": "0x3408e10c",
         "type": "9"
       },
       {
         "name": "mm1008",
-        "address": "0x3408d07c",
+        "address": "0x3408e188",
         "type": "3"
       },
       {
         "name": "deg1008",
-        "address": "0x3408d080",
+        "address": "0x3408e18c",
         "type": "9"
       }
     ],
@@ -830,7 +860,7 @@
     "type": "function",
     "z": "64726d6170000001",
     "name": "姿勢とスキャンを地図に投影",
-    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    const active = msg.topic === \"start\";\n    const view = { active, points: [], status: active ? \"姿勢データ待ち\" : \"取得終了\" };\n    context.set(\"view\", view);\n    return { payload: view };\n}\n\nconst view = context.get(\"view\");\nconst frame = msg.payload;\nif (!view?.active || !Array.isArray(frame?.data)) return null;\nconst channels = frame.data;\nconst sample = channels[0]?.length - 1;\nif (!Number.isInteger(sample) || sample < 0) return null;\nconst value = i => channels[i]?.[sample]?.y;\n\nif (frame.groupname === \"走行モニター 姿勢\") {\n    if (channels.length !== 5) return null;\n    const [x, y, theta] = [value(0), value(1), value(2)];\n    if (![x, y, theta].every(Number.isFinite)) return null;\n    const tx = value(3), ty = value(4);\n    const degrees = theta * 180 / Math.PI;\n    const inside = x >= 0 && x < 1.81 && y >= 0 && y < 2.31;\n    Object.assign(view, { x, y, theta, degrees, inside,\n        target: Number.isFinite(tx) && Number.isFinite(ty) ? {x: tx, y: ty, u: tx * 100, v: 231 - ty * 100} : null,\n        transform: \"translate(\" + x * 100 + \" \" + (231 - y * 100) + \") rotate(\" + (-degrees) + \")\",\n        status: inside ? \"\" : \"地図の範囲外\" });\n} else if (frame.groupname === \"走行モニター LD19\") {\n    if (view.theta == null || channels.length !== 129) return null;\n    const count = value(0);\n    if (!Number.isInteger(count) || count < 0 || count > 1024) return null;\n    const points = [];\n    for (let i = 0; i < count; i += 16) {\n        const channel = 1 + 2 * (i / 16);\n        const distance = value(channel) * 0.001;\n        const angle = value(channel + 1);\n        if (!Number.isFinite(distance) || distance <= 0 ||\n            !Number.isFinite(angle) || angle < 0 || angle >= 360) continue;\n        // LD19 の 0° は機体の左。地図の SVG は左上原点、1 単位が 1 cm。\n        const bearing = view.theta + (90 + angle) * Math.PI / 180;\n        points.push({ u: 100 * (view.x + distance * Math.cos(bearing)),\n            v: 231 - 100 * (view.y + distance * Math.sin(bearing)) });\n    }\n    Object.assign(view, { count, points });\n} else {\n    return null;\n}\ncontext.set(\"view\", view);\nreturn { payload: view };",
+    "func": "if (msg.topic === \"start\" || msg.topic === \"stop\") {\n    const active = msg.topic === \"start\";\n    const view = { active, points: [], status: active ? \"姿勢データ待ち\" : \"取得終了\" };\n    context.set(\"view\", view);\n    return { payload: view };\n}\n\nconst view = context.get(\"view\");\nconst frame = msg.payload;\nif (!view?.active || !Array.isArray(frame?.data)) return null;\nconst channels = frame.data;\nconst sample = channels[0]?.length - 1;\nif (!Number.isInteger(sample) || sample < 0) return null;\nconst value = i => channels[i]?.[sample]?.y;\n\nif (frame.groupname === \"走行モニター 姿勢\") {\n    if (channels.length !== 11) return null;\n    const [poseTick, tick, frameNo, mode] = [value(7), value(8), value(9), value(10)];\n    const age = (tick - poseTick) >>> 0;\n    const valid = [poseTick, tick, frameNo, mode].every(Number.isFinite);\n    Object.assign(view, { received: Date.now(), poseTick, tick, frameNo, mode,\n        age: valid && poseTick ? age : null,\n        warning: !valid ? \"診断データ異常\" : !poseTick ? \"自己位置待ち\" :\n            age >= 300 ? \"自己位置の更新遅延\" : \"\" });\n    const [x, y, theta] = [value(0), value(1), value(2)];\n    const lx = value(5), ly = value(6);\n    if (![x, y, theta, lx, ly].every(Number.isFinite)) {\n        view.warning = \"座標が無効（前回値を表示）\";\n        context.set(\"view\", view);\n        return { payload: view };\n    }\n    const tx = value(3), ty = value(4);\n    const degrees = theta * 180 / Math.PI;\n    const inside = x >= 0 && x < 1.81 && y >= 0 && y < 2.31;\n    Object.assign(view, { x, y, theta, degrees, inside,\n        lidar: {x: lx, y: ly, u: lx * 100, v: 231 - ly * 100},\n        target: Number.isFinite(tx) && Number.isFinite(ty) ? {x: tx, y: ty, u: tx * 100, v: 231 - ty * 100} : null,\n        transform: \"translate(\" + x * 100 + \" \" + (231 - y * 100) + \") rotate(\" + (-degrees) + \")\",\n        status: inside ? \"\" : \"地図の範囲外\" });\n} else if (frame.groupname === \"走行モニター LD19\") {\n    if (view.theta == null || channels.length !== 129) return null;\n    const count = value(0);\n    if (!Number.isInteger(count) || count < 0 || count > 1024) return null;\n    const points = [];\n    for (let i = 0; i < count; i += 16) {\n        const channel = 1 + 2 * (i / 16);\n        const distance = value(channel) * 0.001;\n        const angle = value(channel + 1);\n        if (!Number.isFinite(distance) || distance <= 0 ||\n            !Number.isFinite(angle) || angle < 0 || angle >= 360) continue;\n        // LD19 の 0° は機体の左。地図の SVG は左上原点、1 単位が 1 cm。\n        const bearing = view.theta + (90 + angle) * Math.PI / 180;\n        points.push({ u: 100 * (view.lidar.x + distance * Math.cos(bearing)),\n            v: 231 - 100 * (view.lidar.y + distance * Math.sin(bearing)) });\n    }\n    Object.assign(view, { count, points });\n} else {\n    return null;\n}\ncontext.set(\"view\", view);\nreturn { payload: view };",
     "outputs": 1,
     "x": 410,
     "y": 460,
@@ -849,8 +879,8 @@
     "name": "姿勢とLD19点群",
     "order": 3,
     "width": 8,
-    "height": 8,
-    "format": "<style>\n.drive-map-field {box-sizing:border-box; display:flex; flex-direction:column; width:100%; height:400px; max-height:100%; padding:4px;}\n.drive-map-field svg {display:block; width:100%; flex:1 1 0; min-height:0;}\n.drive-map-field image {image-rendering:pixelated;}\n.drive-map-field-output {flex:none; margin:2px 0 0; text-align:center; line-height:1.25; font-variant-numeric:tabular-nums;}\n.drive-map-field .target-controls {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:4px 0;}\n.drive-map-field .target-controls input {width:5em; box-sizing:border-box;}\n</style>\n<div class=\"drive-map-field\">\n    <svg ng-click=\"setTarget($event)\" ng-style=\"{cursor: msg.payload.target ? 'crosshair' : 'default'}\" viewBox=\"0 0 181 231\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"フィールド地図・推定姿勢とLD19点群\">\n      <image width=\"181\" height=\"231\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAADnCAAAAAB9fkiJAAABQElEQVR4nO3bsW3DQAAEQfXfG2txC84dHCARWuKN2fx5Ez/J1+vMfs6Luou6i7qLuutINHUYdRd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXddepd6rUVdRd1F3UXdRd99RPfS5zU32NqP/uUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe/dQ9a3T1O/sUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe5eaeu9SU+/dQ+9UqannLjX13qWm3rvU1HuXmnrvUlPvXWrqvUtNvXepqfcuNfXepabeu9Sh+t7pp/79/96zvxd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXdRd116nqE9nUXdRd1F3UXdRdn6j3W8ao99XrjW4TNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTX1f1e/39Pm6/oFnXVOKRbey9kAAAAASUVORK5CYII=\" />\n      <circle ng-repeat=\"p in msg.payload.points track by $index\" ng-attr-cx=\"{{p.u}}\" ng-attr-cy=\"{{p.v}}\" r=\"1.15\" fill=\"#0079b8\" stroke=\"white\" stroke-width=\".25\"/>\n      <circle ng-if=\"msg.payload.target\" ng-attr-cx=\"{{msg.payload.target.u}}\" ng-attr-cy=\"{{msg.payload.target.v}}\" r=\"3.2\" fill=\"none\" stroke=\"#00854b\" stroke-width=\"1.5\"/>\n      <g ng-if=\"msg.payload.inside\" ng-attr-transform=\"{{msg.payload.transform}}\">\n        <path d=\"M 14,0 L -4,-5 L -1,0 L -4,5 Z\" fill=\"#ec3426\" stroke=\"white\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"1.6\" fill=\"#202020\" stroke=\"white\" stroke-width=\".6\"/>\n      </g>\n    </svg>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.degrees != null\">x {{msg.payload.x | number:3}} m · y {{msg.payload.y | number:3}} m · θ {{msg.payload.degrees | number:1}}°</div>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.degrees != null\">{{msg.payload.count == null ? \"LD19 データ待ち\" : \"LD19　1回転 \" + msg.payload.count + \" 点（16点ごとに表示）\"}}</div>\n  <div class=\"drive-map-field-output\" ng-if=\"!msg || msg.payload.status\">{{msg.payload.status || '姿勢データ待ち'}}</div>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.target\">実機の目標 x {{msg.payload.target.x | number:3}} m · y {{msg.payload.target.y | number:3}} m</div>\n  <div class=\"target-controls\">\n    <label>X (m) <input type=\"number\" min=\"0\" step=\"any\" ng-model=\"draft.x\"></label>\n    <label>Y (m) <input type=\"number\" min=\"0\" step=\"any\" ng-model=\"draft.y\"></label>\n    <button type=\"button\" ng-click=\"move()\" ng-disabled=\"!canMove()\">移動</button>\n  </div>\n</div>\n<script>\n(function(scope) {\n    scope.draft = {};\n    function inside(x, y) {\n        return Number.isFinite(x) && x >= 0 && x < 1.81 &&\n            Number.isFinite(y) && y >= 0 && y < 2.31;\n    }\n    scope.canMove = function() {\n        return !!scope.msg?.payload?.target && inside(scope.draft.x, scope.draft.y);\n    };\n    scope.move = function() {\n        if (scope.canMove()) scope.send({topic: \"set-target\", payload: {x: scope.draft.x, y: scope.draft.y}});\n    };\n    scope.setTarget = function(event) {\n        if (!scope.msg?.payload?.target) return;\n        const svg = event.currentTarget;\n        const matrix = svg.getScreenCTM();\n        if (!matrix) return;\n        const point = svg.createSVGPoint();\n        point.x = event.clientX;\n        point.y = event.clientY;\n        const local = point.matrixTransform(matrix.inverse());\n        const x = local.x / 100, y = (231 - local.y) / 100;\n        if (inside(x, y)) {\n            scope.draft.x = Math.min(1.809, Number(x.toFixed(3)));\n            scope.draft.y = Math.min(2.309, Number(y.toFixed(3)));\n        }\n    };\n})(scope);\n</script>",
+    "height": 9,
+    "format": "<style>\n.drive-map-field {box-sizing:border-box; display:flex; flex-direction:column; width:100%; height:450px; max-height:100%; padding:4px;}\n.drive-map-field svg {display:block; width:100%; flex:1 1 0; min-height:0;}\n.drive-map-field image {image-rendering:pixelated;}\n.drive-map-field-output {flex:none; margin:2px 0 0; text-align:center; line-height:1.25; font-variant-numeric:tabular-nums;}\n.drive-map-field .target-controls {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:4px 0;}\n.drive-map-field .target-controls input {width:5em; box-sizing:border-box;}\n</style>\n<div class=\"drive-map-field\">\n    <svg ng-click=\"setTarget($event)\" ng-style=\"{cursor: msg.payload.target ? 'crosshair' : 'default'}\" viewBox=\"0 0 181 231\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"フィールド地図・推定姿勢とLD19点群\">\n      <image width=\"181\" height=\"231\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAADnCAAAAAB9fkiJAAABQElEQVR4nO3bsW3DQAAEQfXfG2txC84dHCARWuKN2fx5Ez/J1+vMfs6Luou6i7qLuutINHUYdRd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXddepd6rUVdRd1F3UXdRd99RPfS5zU32NqP/uUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe/dQ9a3T1O/sUlPvXWrqvUtNvXepqfcuNfXepabeu9TUe5eaeu9SU+/dQ+9UqannLjX13qWm3rvU1HuXmnrvUlPvXWrqvUtNvXepqfcuNfXepabeu9Sh+t7pp/79/96zvxd1F3UXdRd1F3UXdRd1F3UXdRd1F3UXdRd116nqE9nUXdRd1F3UXdRdn6j3W8ao99XrjW4TNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTX1f1e/39Pm6/oFnXVOKRbey9kAAAAASUVORK5CYII=\" />\n      <circle ng-repeat=\"p in msg.payload.points track by $index\" ng-attr-cx=\"{{p.u}}\" ng-attr-cy=\"{{p.v}}\" r=\"1.15\" fill=\"#0079b8\" stroke=\"white\" stroke-width=\".25\"/>\n      <circle ng-if=\"msg.payload.target\" ng-attr-cx=\"{{msg.payload.target.u}}\" ng-attr-cy=\"{{msg.payload.target.v}}\" r=\"3.2\" fill=\"none\" stroke=\"#00854b\" stroke-width=\"1.5\"/>\n      <g ng-if=\"msg.payload.inside\" ng-attr-transform=\"{{msg.payload.transform}}\">\n        <path d=\"M 14,0 L -4,-5 L -1,0 L -4,5 Z\" fill=\"#ec3426\" stroke=\"white\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"1.6\" fill=\"#202020\" stroke=\"white\" stroke-width=\".6\"/>\n      </g>\n      <circle ng-if=\"msg.payload.lidar\" ng-attr-cx=\"{{msg.payload.lidar.u}}\" ng-attr-cy=\"{{msg.payload.lidar.v}}\" r=\"1.8\" fill=\"#ff9800\" stroke=\"#442600\" stroke-width=\".5\"/>\n    </svg>\n  <div class=\"drive-map-field-output\"><span style=\"color:#d02a20\">➤ 機体中心</span>　<span style=\"color:#a65b00\">● LD19</span>　<span style=\"color:#0079b8\">● 点群</span>　<span style=\"color:#00854b\">○ 目標</span></div>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.degrees != null\">x {{msg.payload.x | number:3}} m · y {{msg.payload.y | number:3}} m · θ {{msg.payload.degrees | number:1}}°</div>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.degrees != null\">{{msg.payload.count == null ? \"LD19 データ待ち\" : \"LD19　1回転 \" + msg.payload.count + \" 点（16点ごとに表示）\"}}</div>\n  <div class=\"drive-map-field-output\" ng-if=\"!msg || msg.payload.status\">{{msg.payload.status || '姿勢データ待ち'}}</div>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.target\">実機の目標 x {{msg.payload.target.x | number:3}} m · y {{msg.payload.target.y | number:3}} m</div>\n  <div class=\"drive-map-field-output\" ng-if=\"msg.payload.received\">\n    MCL 更新 {{msg.payload.poseTick}} / 現在 {{msg.payload.tick}} ms · {{msg.payload.age == null ? '—' : msg.payload.age + ' ms前'}}<br>\n    {{msg.payload.mode === 1 ? 'VL53 追従中' : 'VL53'}} · 処理フレーム {{msg.payload.frameNo}}\n  </div>\n  <strong class=\"drive-map-field-output\" style=\"color:#bd4000\" ng-if=\"lost || msg.payload.warning\">{{lost ? '姿勢データ受信停止（前回値を表示）' : msg.payload.warning}}</strong>\n  <div class=\"target-controls\">\n    <label>X (m) <input type=\"number\" min=\"0\" step=\"any\" ng-model=\"draft.x\"></label>\n    <label>Y (m) <input type=\"number\" min=\"0\" step=\"any\" ng-model=\"draft.y\"></label>\n    <button type=\"button\" ng-click=\"move()\" ng-disabled=\"!canMove()\">移動</button>\n  </div>\n</div>\n<script>\n(function(scope) {\n    let timer;\n    scope.$watch(\"msg.payload.received\", function(received) {\n        clearTimeout(timer);\n        scope.lost = false;\n        if (received) timer = setTimeout(function() {\n            scope.$evalAsync(function() { scope.lost = true; });\n        }, 1000);\n    });\n    scope.$on(\"$destroy\", function() { clearTimeout(timer); });\n    scope.draft = {};\n    function inside(x, y) {\n        return Number.isFinite(x) && x >= 0 && x < 1.81 &&\n            Number.isFinite(y) && y >= 0 && y < 2.31;\n    }\n    scope.canMove = function() {\n        return !!scope.msg?.payload?.target && inside(scope.draft.x, scope.draft.y);\n    };\n    scope.move = function() {\n        if (scope.canMove()) scope.send({topic: \"set-target\", payload: {x: scope.draft.x, y: scope.draft.y}});\n    };\n    scope.setTarget = function(event) {\n        if (!scope.msg?.payload?.target) return;\n        const svg = event.currentTarget;\n        const matrix = svg.getScreenCTM();\n        if (!matrix) return;\n        const point = svg.createSVGPoint();\n        point.x = event.clientX;\n        point.y = event.clientY;\n        const local = point.matrixTransform(matrix.inverse());\n        const x = local.x / 100, y = (231 - local.y) / 100;\n        if (inside(x, y)) {\n            scope.draft.x = Math.min(1.809, Number(x.toFixed(3)));\n            scope.draft.y = Math.min(2.309, Number(y.toFixed(3)));\n        }\n    };\n})(scope);\n</script>",
     "templateScope": "local",
     "fwdInMessages": false,
     "resendOnRefresh": false,

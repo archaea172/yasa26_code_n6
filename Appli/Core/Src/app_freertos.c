@@ -43,6 +43,7 @@
 #include "robot_drive.h"
 #include "mcl_n6.h"
 #include "pursuit.h"
+#include "sequence.h"
 #include "queue.h"
 /* USER CODE END Includes */
 
@@ -72,13 +73,18 @@ enum PURSUIT_MODE
   GOALTOGO,
   VL53,
   ROTATE_IN_PLACE,
+  STOP
 };
 
 enum GRIPPER_MODE
 {
   OPEN,
   CLOSE,
+  SEQUENCE_OPEN,
+  SEQUENCE_CLOSE,
 };
+#define SEQ_MOTION_DONE (1U << 0)
+#define SEQ_GRIPPER_SENT (1U << 1)
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -95,6 +101,7 @@ static bool odom_reset_pending;
 
 StreamBufferHandle_t ld19_stream;
 volatile uint32_t ld19_rx_errors;
+extern volatile uint32_t ld19_uart_errors;
 
 uint8_t ld19_dma_rx[LD19_DMA_SIZE] __NON_CACHEABLE __attribute__((aligned(32)));
 
@@ -110,6 +117,9 @@ static QueueHandle_t odom_velocity_queue;
 static QueueSetHandle_t dynamixel_queue_set;
 static const Pose2D_t zero_odom = {0};
 
+/* Keep the individual symbols for CubeMonitor. Tasks use pursuit_mutex. */
+static osMutexId_t pursuit_mutex;
+volatile uint8_t pursuit_mode = STOP;
 volatile float32_t ref_x = 0.25;
 volatile float32_t ref_y = 0.25;
 volatile float32_t ref_theta = 0.0f; /* Absolute map heading [rad], CCW positive. */
@@ -127,7 +137,7 @@ static volatile struct {
   int8_t output2[STAI_NETWORK_OUT_2_SIZE];
 } vl53_ai_monitor;
 
-volatile uint8_t pursuit_mode = VL53;
+volatile sequence_state_t seq_state = SEQ_WAIT;
 /* USER CODE END Variables */
 /* Definitions for debugTask */
 osThreadId_t debugTaskHandle;
@@ -140,7 +150,7 @@ const osThreadAttr_t debugTask_attributes = {
 osThreadId_t LD19TaskHandle;
 const osThreadAttr_t LD19Task_attributes = {
   .name = "LD19Task",
-  .priority = (osPriority_t) osPriorityLow,
+  .priority = (osPriority_t) osPriorityBelowNormal,
   .stack_size = 512 * 4
 };
 /* Definitions for mclTask */
@@ -178,6 +188,13 @@ const osThreadAttr_t pathFollowTask_attributes = {
   .priority = (osPriority_t) osPriorityLow,
   .stack_size = 1024 * 4
 };
+/* Definitions for sequenceTask */
+osThreadId_t sequenceTaskHandle;
+const osThreadAttr_t sequenceTask_attributes = {
+  .name = "sequenceTask",
+  .priority = (osPriority_t) osPriorityLow,
+  .stack_size = 128 * 4
+};
 /* Definitions for debugQueue */
 osMessageQueueId_t debugQueueHandle;
 const osMessageQueueAttr_t debugQueue_attributes = {
@@ -211,6 +228,8 @@ static HAL_StatusTypeDef ld19_start_rx(void);
 static void vl53_encode_input(const vl53l5cx_msg_t *zone, int8_t *input);
 static float vl53_wheel_target_rad_s(int8_t quantized_speed);
 static uint16_t vl53_gripper_mode(int8_t quantized_output);
+static void sequence_motion(sequence_state_t state, enum PURSUIT_MODE mode, const float32_t *point);
+static void sequence_gripper(sequence_state_t state, uint16_t command);
 
 /* USER CODE END FunctionPrototypes */
 
@@ -225,6 +244,9 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE END Init */
 
   /* USER CODE BEGIN RTOS_MUTEX */
+  pursuit_mutex = osMutexNew(NULL);
+  if (pursuit_mutex == NULL)
+    Error_Handler();
   ld19_scan_mutex = osMutexNew(NULL);
   if (ld19_scan_mutex == NULL)
     Error_Handler();
@@ -287,6 +309,9 @@ void MX_FREERTOS_Init(void) {
   /* creation of pathFollowTask */
   pathFollowTaskHandle = osThreadNew(pathFollowTask, NULL, &pathFollowTask_attributes);
 
+  /* creation of sequenceTask */
+  sequenceTaskHandle = osThreadNew(StartSequenceTask, NULL, &sequenceTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -347,6 +372,7 @@ void StartLD19Task(void *argument)
   ld19_scan_t *next = &ld19_scans[1];
   uint8_t receive_data[LD19_DMA_HALF];
   uint32_t handled_errors = 0;
+  TickType_t last_data = xTaskGetTickCount();
   HAL_StatusTypeDef rx_status = HAL_ERROR;
   ld19_stream = xStreamBufferCreate(2048, 1);
   if (ld19_stream == NULL)
@@ -354,13 +380,12 @@ void StartLD19Task(void *argument)
 
   for(;;)
   {
-    uint32_t errors = ld19_rx_errors;
+    /* Only UART/DMA errors stop reception. A full stream can resync by CRC. */
+    uint32_t errors = ld19_uart_errors;
     if (rx_status != HAL_OK || errors != handled_errors)
     {
       handled_errors = errors;
-      parser = (ld19_parser_t){0};
-      current->count = 0;
-      next->count = 0;
+      parser.length = 0;
       rx_status = ld19_start_rx();
       if (rx_status != HAL_OK)
       {
@@ -374,15 +399,31 @@ void StartLD19Task(void *argument)
       ld19_stream,
       receive_data,
       sizeof receive_data,
-      pdMS_TO_TICKS(20)
+      pdMS_TO_TICKS(2)
     );
-    if (handled_errors != ld19_rx_errors)
+    if (received == 0)
       continue;
+    TickType_t now = xTaskGetTickCount();
+    if (now - last_data > pdMS_TO_TICKS(40))
+    {
+      parser = (ld19_parser_t){0};
+      current->count = 0;
+      next->count = 0;
+    }
+    last_data = now;
 
     for (size_t i = 0; i < received; ++i)
     {
       if (ld19_byte_parse(&parser, receive_data[i], current, next) == SCAN_OK)
       {
+        /* Nominally ~450 points/revolution. Skip heavily damaged scans. */
+        if (current->count < 240U)
+        {
+          ld19_scan_t *discard = current;
+          current = next;
+          next = discard;
+          continue;
+        }
         if (osMutexAcquire(ld19_scan_mutex, osWaitForever) != osOK)
           Error_Handler();
         ld19_scan_t *spare = ld19_latest_scan;
@@ -558,14 +599,16 @@ void StartDynamixelTask(void *argument)
     {
       if (xQueueReceive(gripperQueueHandle, &gripper_open, 0) == pdPASS)
       {
-        if (OPEN == gripper_open)
+        if (OPEN == gripper_open || SEQUENCE_OPEN == gripper_open)
         {
-          gripper_send(90);
+          gripper_send(-10, GRIPPER_OPEN_SPEED_DEG_S);
         }
-        else if (CLOSE == gripper_open)
+        else if (CLOSE == gripper_open || SEQUENCE_CLOSE == gripper_open)
         {
-          gripper_send(-10);
+          gripper_send(90, GRIPPER_CLOSE_SPEED_DEG_S);
         }
+        if (gripper_open == SEQUENCE_OPEN || gripper_open == SEQUENCE_CLOSE)
+          osThreadFlagsSet(sequenceTaskHandle, SEQ_GRIPPER_SENT);
       }
     }
   }
@@ -643,6 +686,8 @@ void pathFollowTask(void *argument)
   robot_vel_t vl53_request = {0};
   /* Allow two sample periods at the configured 10 Hz ranging rate. */
   const TickType_t vl53_timeout = pdMS_TO_TICKS(200);
+  bool tracking_close = false;
+  TickType_t close_start = 0, last_close = 0;
   const stai_return_code ai_init = vl53_ai_init();
   vl53_ai_monitor.status = ai_init;
   TickType_t lastWakeTime = xTaskGetTickCount();
@@ -650,8 +695,17 @@ void pathFollowTask(void *argument)
   for(;;)
   {
     robot_vel_t request_vel = {0};
+    bool motion_done = false;
 
+    if (osMutexAcquire(pursuit_mutex, osWaitForever) != osOK)
+      Error_Handler();
     const uint8_t mode = pursuit_mode;
+    const float32_t target_x = ref_x;
+    const float32_t target_y = ref_y;
+    const float32_t target_theta = ref_theta;
+    if (osMutexRelease(pursuit_mutex) != osOK)
+      Error_Handler();
+
     if (GOALTOGO == mode || ROTATE_IN_PLACE == mode)
     {
       /* Stop if the 10 Hz pose stream stalls for three periods. */
@@ -662,13 +716,13 @@ void pathFollowTask(void *argument)
         if (ROTATE_IN_PLACE == mode)
         {
           /* Zero linear speed at the wheel midpoint, even as the LiDAR moves. */
-          calc_rotate(robot_pose.theta, ref_theta, &request_vel.omega);
+          motion_done = calc_rotate(robot_pose.theta, target_theta, &request_vel.omega);
         }
         else
         {
-          calc_pose_to_goal(
+          motion_done = calc_pose_to_goal(
             robot_pose.x, robot_pose.y, robot_pose.theta,
-            ref_x, ref_y,
+            target_x, target_y,
             &request_vel.vel_parallel, &request_vel.omega
           );
         }
@@ -698,29 +752,144 @@ void pathFollowTask(void *argument)
           if (xTaskGetTickCount() - vl53_zone.sample_tick < vl53_timeout)
           {
             uint16_t gripper_mode = vl53_gripper_mode(output2[0]);
-            osMessageQueuePut(gripperQueueHandle, &gripper_mode, 0U, osWaitForever);
+            /* Count fresh CLOSE predictions, never repeated polls of one frame. */
+            if (osMessageQueuePut(gripperQueueHandle, &gripper_mode, 0U, 0U) == osOK &&
+                gripper_mode == CLOSE)
+            {
+              const TickType_t tick = vl53_zone.sample_tick;
+              if (!tracking_close || tick - last_close >= vl53_timeout)
+                close_start = tick;
+              tracking_close = true;
+              last_close = tick;
+              motion_done = tick - close_start >= pdMS_TO_TICKS(SEQ_CLOSE_HOLD_MS);
+            }
+            else
+              tracking_close = false;
           }
         }
         else
+        {
+          tracking_close = false;
           vl53_request = (robot_vel_t){0};
+        }
         vl53_ai_monitor.status = status;
         vl53_ai_monitor.frame = vl53_zone.sequence;
       }
-      if (xTaskGetTickCount() - vl53_zone.sample_tick >= vl53_timeout)
+      if (motion_done || xTaskGetTickCount() - vl53_zone.sample_tick >= vl53_timeout)
+      {
+        tracking_close = false;
         vl53_request = (robot_vel_t){0};
+      }
       request_vel = vl53_request;
     }
 
     if (osOK != osMessageQueuePut(robotVelQueueHandle, &request_vel, 0U, osWaitForever))
       continue;
+    if (motion_done)
+    {
+      /* Stop producing VL53 commands before handing control back to the route. */
+      if (osMutexAcquire(pursuit_mutex, osWaitForever) != osOK)
+        Error_Handler();
+      pursuit_mode = STOP;
+      if (osMutexRelease(pursuit_mutex) != osOK)
+        Error_Handler();
+      osThreadFlagsSet(sequenceTaskHandle, SEQ_MOTION_DONE);
+    }
     
     xTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(50));
   }
   /* USER CODE END pathFollowTask */
 }
 
+/* USER CODE BEGIN Header_StartSequenceTask */
+/**
+* @brief Function implementing the sequenceTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartSequenceTask */
+void StartSequenceTask(void *argument)
+{
+  /* USER CODE BEGIN sequenceTask */
+  sequence_gripper(SEQ_WAIT, SEQUENCE_OPEN);
+
+  /* PC13 is active high. Require a stable release before accepting a press. */
+  GPIO_PinState expected = GPIO_PIN_RESET;
+  TickType_t since = xTaskGetTickCount();
+  for (;;)
+  {
+    const TickType_t now = xTaskGetTickCount();
+    if (HAL_GPIO_ReadPin(user_button_GPIO_Port, user_button_Pin) != expected)
+      since = now;
+    else if (now - since >= pdMS_TO_TICKS(30))
+    {
+      if (expected == GPIO_PIN_SET)
+        break;
+      expected = GPIO_PIN_SET;
+      since = now;
+    }
+    osDelay(pdMS_TO_TICKS(5));
+  }
+
+  osDelay(pdMS_TO_TICKS(SEQ_TRANSITION_DELAY_MS));
+  sequence_gripper(SEQ_CLOSE, SEQUENCE_CLOSE);
+  sequence_motion(SEQ_FIRST_GOAL, GOALTOGO, yellow_goal_point);
+  sequence_motion(SEQ_FIRST_ROTATE, ROTATE_IN_PLACE, NULL);
+  sequence_motion(SEQ_FIRST_RELEASE_POINT, GOALTOGO, first_release_point);
+  sequence_gripper(SEQ_FIRST_OPEN, SEQUENCE_OPEN);
+
+  for (;;)
+  {
+    sequence_motion(SEQ_OUT_BALL1, GOALTOGO, ball_point1);
+    sequence_motion(SEQ_OUT_BALL2, GOALTOGO, ball_point2);
+    sequence_motion(SEQ_PRE_VL53_ROTATE, ROTATE_IN_PLACE, NULL);
+    sequence_motion(SEQ_VL53, VL53, NULL);
+
+    /* The last VL53 command was CLOSE. Keep it until the final release. */
+    sequence_motion(SEQ_BACK_SECTION, GOALTOGO, ball_point_1st_section);
+    sequence_motion(SEQ_BACK_BALL2, GOALTOGO, ball_point2);
+    sequence_motion(SEQ_BACK_BALL1, GOALTOGO, ball_point1);
+    sequence_motion(SEQ_FINAL_GOAL, GOALTOGO, yellow_goal_point);
+    sequence_motion(SEQ_FINAL_ROTATE, ROTATE_IN_PLACE, NULL);
+    sequence_gripper(SEQ_FINAL_OPEN, SEQUENCE_OPEN);
+  }
+  /* USER CODE END sequenceTask */
+}
+
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+static void sequence_motion(sequence_state_t state, enum PURSUIT_MODE mode, const float32_t *point)
+{
+  if (osMutexAcquire(pursuit_mutex, osWaitForever) != osOK)
+    Error_Handler();
+  seq_state = state;
+  if (mode == GOALTOGO)
+  {
+    ref_x = point[0];
+    ref_y = point[1];
+  }
+  else if (mode == ROTATE_IN_PLACE)
+    ref_theta = (state == SEQ_PRE_VL53_ROTATE) ? (-10.0f * PI / 180.0f) : PI;
+  pursuit_mode = mode;
+  if (osMutexRelease(pursuit_mutex) != osOK)
+    Error_Handler();
+
+  if (osThreadFlagsWait(SEQ_MOTION_DONE, osFlagsWaitAny, osWaitForever) & osFlagsError)
+    Error_Handler();
+  /* pathFollowTask has already set STOP and released pursuit_mutex. */
+  osDelay(pdMS_TO_TICKS(SEQ_TRANSITION_DELAY_MS));
+}
+
+static void sequence_gripper(sequence_state_t state, uint16_t command)
+{
+  seq_state = state;
+  if (osMessageQueuePut(gripperQueueHandle, &command, 0U, osWaitForever) != osOK)
+    Error_Handler();
+  if (osThreadFlagsWait(SEQ_GRIPPER_SENT, osFlagsWaitAny, osWaitForever) & osFlagsError)
+    Error_Handler();
+  osDelay(pdMS_TO_TICKS(SEQ_TRANSITION_DELAY_MS));
+}
+
 static void publish_robot_pose(Pose2D_t lidar_pose)
 {
   Pose2D_t robot_pose = {.theta = lidar_pose.theta};
@@ -749,7 +918,7 @@ static uint16_t vl53_gripper_mode(int8_t quantized_output)
   static const float scale[] = STAI_NETWORK_OUT_2_SCALES;
   static const int zero_point[] = STAI_NETWORK_OUT_2_OFFSETS;
   const float logit = (quantized_output - zero_point[0]) * scale[0];
-  return logit > 0.0f ? OPEN : CLOSE;
+  return logit > 0.0f ? CLOSE : OPEN;
 }
 
 static int8_t vl53_quantize(float value)
@@ -787,6 +956,8 @@ bool ld19_copy_latest_scan(ld19_scan_t *scan)
   {
     memcpy(scan->points, ld19_latest_scan->points, count * sizeof scan->points[0]);
     scan->count = count;
+    /* MCL must wait for a new revolution before consuming another scan. */
+    ld19_scans_until_mcl_ready = 1U;
   }
   osMutexRelease(ld19_scan_mutex);
   return count != 0;

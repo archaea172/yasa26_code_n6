@@ -25,6 +25,25 @@
             "problemMatcher": "$gcc"
         },
         {
+            "label": "FSBL: Build for Flash",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "${workspaceFolder}/FSBL/build"],
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Flash: Write FSBL, Appli and NPU model",
+            "dependsOn": ["Appli: Build", "FSBL: Build for Flash"],
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile", "-ExecutionPolicy", "Bypass",
+                "-File", "${workspaceFolder}/.vscode/write-model-flash.ps1",
+                "-IncludeFirmware"
+            ],
+            "problemMatcher": []
+        },
+        {
             "label": "NPU: Write model to external Flash",
             "dependsOn": "Appli: Build",
             "type": "process",

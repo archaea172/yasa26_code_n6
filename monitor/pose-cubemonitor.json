@@ -78,17 +78,17 @@
     "variablelist": [
       {
         "name": "pose_monitor.x",
-        "address": "0x3409112c",
+        "address": "0x34092268",
         "type": "9"
       },
       {
         "name": "pose_monitor.y",
-        "address": "0x34091130",
+        "address": "0x3409226c",
         "type": "9"
       },
       {
         "name": "pose_monitor.theta",
-        "address": "0x34091134",
+        "address": "0x34092270",
         "type": "9"
       },
       {

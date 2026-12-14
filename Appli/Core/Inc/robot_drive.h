@@ -5,6 +5,10 @@
 #define LEFT_ID 1
 #define GRIPPER_ID 3
 
+/* Positive degrees/s. Check sequence timing when reducing these speeds. */
+#define GRIPPER_OPEN_SPEED_DEG_S  300.0f
+#define GRIPPER_CLOSE_SPEED_DEG_S 120.0f
+
 #define DRIVE_TRACK_WIDTH_M 0.14174f
 #define DRIVE_WHEEL_RADIUS_M 0.0424f
 
@@ -20,6 +24,6 @@ typedef struct {
 
 void drive_init();
 void drive_send(float v_parallel_m_s, float omega_rad_s);
-void gripper_send(float degree);
+void gripper_send(float degree, float speed_deg_s);
 
 #endif

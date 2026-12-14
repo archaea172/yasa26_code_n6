@@ -13,7 +13,7 @@ extern RNG_HandleTypeDef hrng;
 /* STM32CubeMonitor updates these RAM values through the debug probe. */
 static volatile mcl_param_t parameters = {
     .initial_pose.x = 0.25,
-    .initial_pose.y = 0.25,
+    .initial_pose.y = 0.15,
     .initial_pose.theta = PI / 2,
     .odom_noise_tt = 0.2,
     .odom_noise_rt = 0.2,
